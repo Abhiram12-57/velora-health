@@ -1,0 +1,14 @@
+.git
+.github
+**/node_modules
+**/.next
+**/.venv
+**/__pycache__
+**/.pytest_cache
+**/.env
+**/.env.*
+!**/.env.example
+backend/uploads
+*.log
+frontend/coverage
+*.tsbuildinfo
