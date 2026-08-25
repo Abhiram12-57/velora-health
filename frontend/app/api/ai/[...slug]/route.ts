@@ -1,0 +1,13 @@
+import { proxyBackendRequest } from "@/lib/api/backend-proxy";
+
+function targetPath(request: Request) {
+  return "/ai" + new URL(request.url).pathname.replace(/^\/api\/ai/, "");
+}
+
+export async function GET(request: Request) {
+  return proxyBackendRequest(request, targetPath(request));
+}
+
+export async function POST(request: Request) {
+  return proxyBackendRequest(request, targetPath(request));
+}

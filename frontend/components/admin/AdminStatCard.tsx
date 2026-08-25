@@ -1,0 +1,2 @@
+import type { DashboardMetric } from "@/types/admin";
+export function AdminStatCard({ metric }: Readonly<{ metric: DashboardMetric }>) { return <article className="rounded-xl border border-border/70 bg-card p-4"><p className="text-sm text-muted-foreground">{metric.label}</p><p className="mt-1 text-2xl font-semibold">{metric.value}</p><p className="mt-1 text-xs text-muted-foreground">{metric.description}</p></article>; }

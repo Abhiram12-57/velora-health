@@ -1,0 +1,2 @@
+interface AdminDashboardCardProps { title: string; description: string; children?: React.ReactNode; }
+export function AdminDashboardCard({ title, description, children }: Readonly<AdminDashboardCardProps>) { return <section className="rounded-xl border border-border/70 bg-card p-4"><h2 className="font-semibold">{title}</h2><p className="mt-1 text-sm text-muted-foreground">{description}</p>{children ? <div className="mt-4">{children}</div> : null}</section>; }

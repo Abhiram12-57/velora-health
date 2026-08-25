@@ -1,0 +1,2 @@
+interface SearchBarProps { value: string; onChange: (value: string) => void; label?: string; }
+export function SearchBar({ value, onChange, label = "Search" }: Readonly<SearchBarProps>) { return <label className="block text-sm font-medium">{label}<input aria-label={label} value={value} onChange={(event) => onChange(event.target.value)} className="mt-1 w-full rounded-lg border border-border/70 bg-background px-3 py-2" /></label>; }

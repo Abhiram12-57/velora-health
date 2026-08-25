@@ -1,0 +1,3 @@
+"use client";
+import { DashboardShell } from "@/components/dashboard/dashboard-shell"; import { EmptyState, LoadingTable, Pagination, PatientTable } from "@/components/admin"; import { usePatients } from "@/hooks/usePatients";
+export default function PatientsPage() { const { data, loading, error } = usePatients(); return <DashboardShell title="Patients" subtitle="Patient management placeholder.">{loading ? <LoadingTable /> : error ? <EmptyState title="Unable to load patients" description={error} /> : data?.data.length ? <><PatientTable patients={data.data} /><Pagination pagination={data.pagination} /></> : <EmptyState title="No patients found" description="Patient records will appear here once available." />}</DashboardShell>; }

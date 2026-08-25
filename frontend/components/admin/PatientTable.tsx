@@ -1,0 +1,3 @@
+import { StatusBadge } from "./StatusBadge";
+import type { AdminUser } from "@/types/admin";
+export function PatientTable({ patients }: Readonly<{ patients: AdminUser[] }>) { return <div className="overflow-x-auto"><table className="w-full text-left text-sm"><caption className="sr-only">Patients</caption><thead><tr className="border-b"><th scope="col" className="p-3">Name</th><th scope="col" className="p-3">Email</th><th scope="col" className="p-3">Status</th></tr></thead><tbody>{patients.map((patient) => <tr key={patient.id} className="border-b"><td className="p-3">{patient.name}</td><td className="p-3">{patient.email}</td><td className="p-3"><StatusBadge status={patient.status} /></td></tr>)}</tbody></table></div>; }

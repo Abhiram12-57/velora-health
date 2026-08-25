@@ -1,0 +1,3 @@
+import { DashboardShell } from "@/components/dashboard/dashboard-shell";
+import { AdminDashboardCard } from "@/components/admin";
+export default function AdminAiPage() { return <DashboardShell title="AI Management" subtitle="AI configuration placeholder."><div className="grid gap-4 md:grid-cols-3"><AdminDashboardCard title="AI provider" description="Provider selection will be configured after AI integration is available." /><AdminDashboardCard title="Model" description="Model selection and release management will be configured here." /><AdminDashboardCard title="Feature toggles" description="AI feature flags will be available here without changing patient-facing AI flows." /></div></DashboardShell>; }

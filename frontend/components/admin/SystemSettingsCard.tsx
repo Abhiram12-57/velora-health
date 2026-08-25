@@ -1,0 +1,2 @@
+import type { SystemSetting } from "@/types/admin";
+export function SystemSettingsCard({ setting }: Readonly<{ setting: SystemSetting }>) { return <article className="rounded-xl border border-border/70 bg-card p-4"><h2 className="font-semibold">{setting.label}</h2><p className="mt-1 text-sm text-muted-foreground">{setting.description}</p><p className="mt-3 text-sm">Feature flag: <strong>{setting.enabled ? "Enabled" : "Disabled"}</strong></p></article>; }

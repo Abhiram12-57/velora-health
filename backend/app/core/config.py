@@ -1,0 +1,77 @@
+from functools import lru_cache
+from typing import List, Optional
+
+from dotenv import load_dotenv
+import os
+
+
+load_dotenv()
+
+
+class Settings:
+    app_name: str = "Velora Health API"
+    app_version: str = "1.0.0"
+    database_url: str
+    secret_key: str
+    algorithm: str
+    access_token_expire_minutes: int
+    refresh_token_expire_days: int
+    jwt_refresh_secret: str
+    jwt_refresh_algorithm: str
+    cors_origins: List[str]
+    ai_provider: str
+    openai_api_key: Optional[str]
+    openai_model: str
+    gemini_api_key: Optional[str]
+    gemini_model: str
+    log_level: str
+    rate_limit: str
+
+    def __init__(self) -> None:
+        self.database_url = self._get_required("DATABASE_URL")
+        self.secret_key = self._get_required("SECRET_KEY")
+        self.algorithm = os.getenv("ALGORITHM", "HS256")
+        self.access_token_expire_minutes = int(
+            os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "15")
+        )
+        self.refresh_token_expire_days = int(os.getenv("REFRESH_TOKEN_EXPIRE_DAYS", "14"))
+        self.jwt_refresh_secret = os.getenv("JWT_REFRESH_SECRET", self.secret_key)
+        self.jwt_refresh_algorithm = os.getenv("JWT_REFRESH_ALGORITHM", self.algorithm)
+        self.cors_origins = self._get_list(
+            "CORS_ORIGINS",
+            [
+                "http://localhost:3000",
+                "http://127.0.0.1:3000",
+                "http://localhost:3001",
+                "http://127.0.0.1:3001",
+            ],
+        )
+        self.ai_provider = os.getenv("AI_PROVIDER", "openai")
+        self.openai_api_key = os.getenv("OPENAI_API_KEY")
+        self.openai_model = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
+        self.gemini_api_key = os.getenv("GEMINI_API_KEY")
+        self.gemini_model = os.getenv("GEMINI_MODEL", "gemini-1.5-flash")
+        self.log_level = os.getenv("LOG_LEVEL", "INFO")
+        self.rate_limit = os.getenv("RATE_LIMIT", "120/minute")
+
+    @staticmethod
+    def _get_required(key: str) -> str:
+        value = os.getenv(key)
+        if not value:
+            raise RuntimeError(f"{key} environment variable is required")
+        return value
+
+    @staticmethod
+    def _get_list(key: str, default: List[str]) -> List[str]:
+        value = os.getenv(key)
+        if not value:
+            return default
+        return [item.strip() for item in value.split(",") if item.strip()]
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()
+
+
+settings = get_settings()

@@ -1,25 +1,39 @@
-# Python
+# Python & Pytest
 __pycache__/
 *.py[cod]
 *.pyo
 *.pyd
+.pytest_cache/
 
-# Virtual Environment
+# Virtual Environments
 .venv/
 venv/
 
-# Environment Variables
+# Environment Variables & Secrets
 .env
+.env.local
+.env.production
+.env*.local
+*.key
+*.pem
 
-# VS Code
-.vscode/
-
-# Pytest
-.pytest_cache/
-
-# Logs
+# Uploads & Logs
+uploads/
+logs/
 *.log
 
-# Node
+# Node & Next.js
 node_modules/
 .next/
+out/
+build/
+*.tsbuildinfo
+
+# Databases
+*.db
+*.sqlite
+*.sqlite3
+
+# IDE & OS
+.vscode/
+.DS_Store

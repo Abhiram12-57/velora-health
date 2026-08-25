@@ -1,0 +1,3 @@
+"use client";
+import { DashboardShell } from "@/components/dashboard/dashboard-shell"; import { AuditLogTable, EmptyState, LoadingTable, Pagination } from "@/components/admin"; import { useAuditLogs } from "@/hooks/useAuditLogs";
+export default function AuditLogPage() { const { data, loading, error } = useAuditLogs(); return <DashboardShell title="Audit Log" subtitle="Administrative activity placeholder.">{loading ? <LoadingTable /> : error ? <EmptyState title="Unable to load audit logs" description={error} /> : data?.data.length ? <><AuditLogTable logs={data.data} /><Pagination pagination={data.pagination} /></> : <EmptyState title="No audit activity found" description="Audit events will appear here once available." />}</DashboardShell>; }

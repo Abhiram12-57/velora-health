@@ -1,0 +1,3 @@
+"use client";
+import { DashboardShell } from "@/components/dashboard/dashboard-shell"; import { DoctorTable, EmptyState, LoadingTable, Pagination } from "@/components/admin"; import { useDoctors } from "@/hooks/useDoctors";
+export default function DoctorsPage() { const { data, loading, error } = useDoctors(); return <DashboardShell title="Doctors" subtitle="Doctor verification management placeholder.">{loading ? <LoadingTable /> : error ? <EmptyState title="Unable to load doctors" description={error} /> : data?.data.length ? <><DoctorTable doctors={data.data} /><Pagination pagination={data.pagination} /></> : <EmptyState title="No doctors found" description="Doctor records will appear here once available." />}</DashboardShell>; }
