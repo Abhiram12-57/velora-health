@@ -69,6 +69,20 @@ def revoke_token_family(db: Session, token_family: str) -> int:
     return count
 
 
+def revoke_all_user_sessions(db: Session, user_id: int) -> int:
+    now = datetime.utcnow()
+    count = (
+        db.query(RefreshSession)
+        .filter(
+            RefreshSession.user_id == user_id,
+            RefreshSession.revoked_at.is_(None),
+        )
+        .update({RefreshSession.revoked_at: now}, synchronize_session=False)
+    )
+    db.commit()
+    return count
+
+
 def delete_expired_sessions(db: Session, now: Optional[datetime] = None) -> int:
     count = (
         db.query(RefreshSession)

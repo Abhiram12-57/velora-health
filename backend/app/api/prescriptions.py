@@ -160,3 +160,56 @@ def read_doctor_prescriptions(
         date_from=date_from,
         date_to=date_to,
     )
+
+
+@router.get(
+    "/prescriptions/schedule",
+    summary="List patient medication schedule with status (Active, Completed, Stopped) and reminder architecture",
+)
+def read_medication_schedule(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    from datetime import date, timedelta
+    from app.crud.patient import get_patient_by_user
+    patient = get_patient_by_user(db, current_user.id)
+    if not patient:
+        return []
+
+    prescriptions = list_visible_prescriptions(db, current_user, patient_id=patient.id)
+    today = date.today()
+    schedule = []
+
+    for p in prescriptions:
+        doc_name = f"Dr. {p.doctor.user.full_name}" if p.doctor and p.doctor.user else "Attending Clinician"
+        for item in p.items:
+            start_d = p.prescription_date
+            end_d = start_d + timedelta(days=item.duration_days)
+            status_str = "Active" if today <= end_d else "Completed"
+
+            freq_lower = item.frequency.lower()
+            reminder_times = ["08:00 AM"]
+            if "twice" in freq_lower or "2" in freq_lower or "bid" in freq_lower:
+                reminder_times = ["08:00 AM", "08:00 PM"]
+            elif "thrice" in freq_lower or "3" in freq_lower or "tid" in freq_lower:
+                reminder_times = ["08:00 AM", "02:00 PM", "08:00 PM"]
+            elif "night" in freq_lower or "bedtime" in freq_lower:
+                reminder_times = ["09:00 PM"]
+
+            schedule.append({
+                "prescription_id": p.id,
+                "item_id": item.id,
+                "medication": item.medicine_name,
+                "dose": item.dosage,
+                "frequency": item.frequency,
+                "duration_days": item.duration_days,
+                "start_date": start_d.isoformat(),
+                "end_date": end_d.isoformat(),
+                "prescribing_doctor": doc_name,
+                "status": status_str,
+                "instructions": item.instructions or "Take as directed by doctor",
+                "reminder_times": reminder_times,
+            })
+
+    return schedule
+

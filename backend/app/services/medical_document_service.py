@@ -247,6 +247,25 @@ def delete_visible_document(
     document_storage.delete(storage_path)
 
 
+def update_visible_document(
+    db: Session,
+    current_user: User,
+    document_id: int,
+    document_category: Optional[DocumentCategory] = None,
+    description: Optional[str] = None,
+) -> MedicalDocument:
+    from app.crud.medical_document import update_medical_document
+    document = get_visible_document(db, current_user, document_id)
+    _ensure_can_delete_document(db, current_user, document)
+    return update_medical_document(
+        db,
+        document,
+        document_category=document_category,
+        description=description,
+    )
+
+
+
 def list_visible_documents(
     db: Session,
     current_user: User,

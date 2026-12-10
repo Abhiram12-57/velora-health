@@ -13,6 +13,10 @@ class MedicalDocumentUpload(BaseModel):
     document_category: DocumentCategory
     description: Optional[str] = None
 
+class MedicalDocumentUpdate(BaseModel):
+    document_category: Optional[DocumentCategory] = None
+    description: Optional[str] = None
+
     @field_validator("description")
     @classmethod
     def validate_description(cls, value: Optional[str]) -> Optional[str]:
@@ -20,6 +24,7 @@ class MedicalDocumentUpload(BaseModel):
             return value
         normalized = value.strip()
         return normalized or None
+
 
 
 class MedicalDocumentResponse(BaseModel):

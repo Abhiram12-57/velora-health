@@ -83,6 +83,9 @@ Velora Health features a pluggable AI provider abstraction layer (`AIProvider`) 
 - **Data Scoping**: Patient records are strictly authorized at the database level; patients can only access their own records.
 - **Secrets Management**: Absolute zero hardcoding of API keys or secrets in source code; configuration is loaded entirely via environment variables.
 
+## Password Reset Email Setup
+The forgot-password flow sends a single-use link that expires after 15 minutes. To enable delivery, copy the SMTP settings from `backend/.env.example` into the untracked `backend/.env` file, then set `SMTP_PASSWORD` to an App Password for the sender mailbox (never the mailbox's regular password). For Gmail, the account owner must enable 2-Step Verification and create the App Password in Google Account security settings. Keep all SMTP credentials out of source control and restart the backend after changing them. Until valid SMTP credentials are configured and delivery is verified, reset emails are not available; the application will not print reset tokens to logs or the console.
+
 ---
 
 ## 11. System Architecture
@@ -238,6 +241,8 @@ AI_PROVIDER=openai
 OPENAI_API_KEY=your-openai-api-key-here
 OPENAI_MODEL=gpt-4o-mini
 ```
+
+Create an API key in the [OpenAI API keys dashboard](https://platform.openai.com/api-keys), place it in `backend/.env`, and restart the backend. Keep it server-side; do not put it in `frontend/.env.local` or commit it. Chat sends the message and recent chat turns to OpenAI. Saved health records are excluded unless the patient selects **Include my records**.
 
 ### Frontend (`frontend/.env.local`)
 ```ini

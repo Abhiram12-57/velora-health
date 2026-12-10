@@ -11,7 +11,29 @@ export interface ConversationMessage {
   id: string;
   role: MessageRole;
   content: string;
+  provider?: string;
+  model?: string;
+  source?: string;
+  safety_notice?: string;
   createdAt: string;
+  feedback?: "helpful" | "not_helpful";
+}
+
+export interface ConversationListItem {
+  id: string;
+  title: string;
+  created_at: string;
+  updated_at: string;
+  message_count?: number;
+  last_message_preview?: string;
+}
+
+export interface ConversationDetail {
+  id: string;
+  title: string;
+  created_at: string;
+  updated_at: string;
+  messages: ConversationMessage[];
 }
 
 export interface Conversation {
@@ -20,7 +42,7 @@ export interface Conversation {
   providerId: string;
   modelId: string;
   messages: ConversationMessage[];
-  metadata: ConversationMetadata;
+  metadata?: ConversationMetadata;
   createdAt: string;
   updatedAt: string;
 }
@@ -28,8 +50,22 @@ export interface Conversation {
 export interface ChatRequest {
   conversationId?: string;
   message: string;
+  patientId?: number;
+  includeHealthContext?: boolean;
   providerId?: string;
   modelId?: string;
+}
+
+export interface CanonicalBackendChatResponse {
+  message: string;
+  provider: string;
+  source: string;
+  conversation_id: string;
+  safety_notice: string;
+  created_at: string;
+  model?: string;
+  reply?: string;
+  answer?: string;
 }
 
 export interface ChatResponse {
@@ -37,6 +73,8 @@ export interface ChatResponse {
   message: ConversationMessage;
   providerId: string;
   modelId: string;
+  source: string;
+  safetyNotice: string;
 }
 
 export interface StreamingChunk {

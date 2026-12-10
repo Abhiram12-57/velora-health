@@ -1,58 +1,58 @@
-import { ShieldCheck, Lock, Database } from "lucide-react";
+import { Database, KeyRound, Lock, ShieldCheck, UserCheck } from "lucide-react";
 
-const securityFeatures = [
+const securityItems = [
   {
-    icon: ShieldCheck,
-    title: "Privacy First",
-    description:
-      "Your medical records belong to you. We never share your data without your permission.",
+    icon: KeyRound,
+    title: "Bcrypt & JWT Security",
+    description: "Industry-standard cryptographic hashing for passwords and rotating token material for session integrity.",
   },
   {
     icon: Lock,
-    title: "Secure Authentication",
-    description:
-      "Modern authentication and encrypted communication help protect your account and sensitive health information.",
+    title: "Row-Level Patient Scoping",
+    description: "Strict database authorization filters ensuring users can strictly access only their authorized clinical data.",
   },
   {
     icon: Database,
-    title: "Organized Health Records",
-    description:
-      "Store your prescriptions, reports, and medical history in one secure location for easy access.",
+    title: "Isolated Local & Object Storage",
+    description: "Encrypted disk and cloud storage boundaries preventing unauthorized document leaks.",
+  },
+  {
+    icon: UserCheck,
+    title: "Role-Based Access Control",
+    description: "Explicit separation of scopes for Patient, Doctor, and System Administrator interfaces.",
   },
 ];
 
 export default function Security() {
   return (
-    <section id="security" className="bg-white py-24">
-      <div className="mx-auto max-w-7xl px-6">
-        <div className="text-center">
-          <h2 className="text-4xl font-bold">
-            Your Health Data, Protected
+    <section id="security" className="py-20 sm:py-28 bg-card/40 border-y border-border/70 relative">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="text-center max-w-2xl mx-auto space-y-3 mb-16">
+          <span className="text-xs font-bold uppercase tracking-wider text-primary">Enterprise Security</span>
+          <h2 className="text-3xl sm:text-4xl font-extrabold text-foreground tracking-tight">
+            Security & Privacy at the Foundation
           </h2>
-
-          <p className="mx-auto mt-4 max-w-2xl text-gray-600">
-            Velora Health is built with security and privacy at its core, helping
-            you confidently manage your medical information.
+          <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+            Medical information demands zero-compromise protection. Velora Health implements defense-in-depth across every API route and database query.
           </p>
         </div>
 
-        <div className="mt-16 grid gap-8 md:grid-cols-3">
-          {securityFeatures.map((item) => (
-            <div
-              key={item.title}
-              className="rounded-2xl border bg-slate-50 p-8 transition hover:shadow-xl"
-            >
-              <item.icon className="h-10 w-10 text-emerald-600" />
-
-              <h3 className="mt-6 text-xl font-semibold">
-                {item.title}
-              </h3>
-
-              <p className="mt-4 text-gray-600">
-                {item.description}
-              </p>
-            </div>
-          ))}
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          {securityItems.map((item) => {
+            const Icon = item.icon;
+            return (
+              <div
+                key={item.title}
+                className="rounded-3xl border border-border bg-card p-6 sm:p-7 shadow-sm hover:shadow-xl hover:border-primary/40 transition-all duration-300 space-y-4"
+              >
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+                  <Icon className="h-6 w-6" />
+                </div>
+                <h3 className="text-base font-bold text-foreground">{item.title}</h3>
+                <p className="text-xs leading-relaxed text-muted-foreground">{item.description}</p>
+              </div>
+            );
+          })}
         </div>
       </div>
     </section>

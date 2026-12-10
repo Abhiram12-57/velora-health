@@ -1,4 +1,4 @@
-from test_appointments import book_appointment, create_doctor, create_patient, create_user
+from tests.test_appointments import book_appointment, create_doctor, create_patient, create_user
 
 from app.auth.security import get_password_hash
 from app.models.user import User, UserRole

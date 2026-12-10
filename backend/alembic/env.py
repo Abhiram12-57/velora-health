@@ -29,6 +29,8 @@ from app.models.doctor import Doctor
 from app.models.medical_document import MedicalDocument
 from app.models.medical_record import MedicalRecord
 from app.models.patient import Patient
+from app.models.emergency_card import EmergencyCard
+from app.models.abdm import AbdmAuditEvent
 from app.models.prescription import Prescription, PrescriptionItem
 from app.models.user import User
 from app.models.refresh_session import RefreshSession
@@ -82,7 +84,9 @@ def run_migrations_online() -> None:
 
     with connectable.connect() as connection:
         context.configure(
-            connection=connection, target_metadata=target_metadata
+            connection=connection,
+            target_metadata=target_metadata,
+            render_as_batch=True,
         )
 
         with context.begin_transaction():

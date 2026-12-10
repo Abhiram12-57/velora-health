@@ -55,6 +55,23 @@ def delete_medical_document(db: Session, db_document: MedicalDocument) -> None:
     db.commit()
 
 
+def update_medical_document(
+    db: Session,
+    db_document: MedicalDocument,
+    document_category: Optional[DocumentCategory] = None,
+    description: Optional[str] = None,
+) -> MedicalDocument:
+    if document_category is not None:
+        db_document.document_category = document_category
+    if description is not None:
+        db_document.description = description.strip() or None
+    db.add(db_document)
+    db.commit()
+    db.refresh(db_document)
+    return db_document
+
+
+
 def medical_document_query(db: Session) -> Query:
     return db.query(MedicalDocument)
 

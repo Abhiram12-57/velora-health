@@ -1,12 +1,42 @@
 import json
+import logging
 from abc import ABC, abstractmethod
-from typing import Dict, Optional
-from urllib import request
-
-from fastapi import HTTPException, status
+from typing import Dict, List, Optional
+from urllib import error, request
 
 from app.core.config import settings
-from app.schemas.ai_assistant import DISCLAIMER
+from app.schemas.ai_assistant import SAFETY_NOTICE, DISCLAIMER
+
+logger = logging.getLogger(__name__)
+
+
+class AIProviderError(RuntimeError):
+    """Safe, sanitized AI provider exception that never leaks credentials."""
+
+    def __init__(self, message: str, provider: str = "unknown", status_code: int = 500) -> None:
+        super().__init__(message)
+        self.message = message
+        self.provider = provider
+        self.status_code = status_code
+
+
+def _is_valid_api_key(key: Optional[str]) -> bool:
+    if not key or not isinstance(key, str):
+        return False
+    k = key.strip()
+    normalized = k.lower()
+    if len(k) < 20:
+        return False
+    if any(marker in normalized for marker in ("...", "your_", "your-", "placeholder", "replace-me", "<your")):
+        return False
+    return True
+
+
+HOSPITAL_CONTEXT_GUIDELINES = (
+    "Do not invent or assert a hospital, clinician, accreditation, specialty, rating, or availability. "
+    "Only discuss specific providers when the user asks and a configured, current directory supplies the details; "
+    "otherwise suggest asking their care team or using the provider directory."
+)
 
 
 class AIProvider(ABC):
@@ -33,9 +63,11 @@ class OpenAIProvider(AIProvider):
                     {
                         "role": "system",
                         "content": (
-                            "You are Velora Health's AI health assistant. "
-                            "Use plain language. Never diagnose diseases. "
-                            "Never replace a doctor. Always include the safety disclaimer."
+                            "You are Velora Health's intelligent AI medical assistant. "
+                            "Use plain, compassionate, and precise language. Never diagnose diseases with absolute certainty. "
+                            "Explain possible common causes, highlight emergency warning signs requiring immediate attention, "
+                            "and suggest appropriate specialist evaluations.\n\n"
+                            f"{HOSPITAL_CONTEXT_GUIDELINES}"
                         ),
                     },
                     {"role": "user", "content": prompt},
@@ -43,15 +75,29 @@ class OpenAIProvider(AIProvider):
                 "temperature": 0.2,
             }
         ).encode("utf-8")
-        response = self._post_json(
-            "https://api.openai.com/v1/chat/completions",
-            body,
-            {
-                "Authorization": f"Bearer {self.api_key}",
-                "Content-Type": "application/json",
-            },
-        )
-        return response["choices"][0]["message"]["content"]
+
+        try:
+            response = self._post_json(
+                "https://api.openai.com/v1/chat/completions",
+                body,
+                {
+                    "Authorization": f"Bearer {self.api_key}",
+                    "Content-Type": "application/json",
+                },
+            )
+            return response["choices"][0]["message"]["content"]
+        except error.HTTPError as e:
+            if e.code in (401, 403):
+                logger.warning("OpenAI authentication failed with status %s", e.code)
+                raise AIProviderError("OpenAI authentication failed: Invalid or expired API credentials.", provider="openai", status_code=e.code) from e
+            if e.code == 429:
+                logger.warning("OpenAI rate limit / quota exceeded: %s", e.code)
+                raise AIProviderError("OpenAI rate limit or quota exceeded.", provider="openai", status_code=429) from e
+            logger.warning("OpenAI API HTTPError %s", e.code)
+            raise AIProviderError(f"OpenAI service returned error code {e.code}.", provider="openai", status_code=e.code) from e
+        except Exception as e:
+            logger.warning("OpenAI request failed: %s", str(e))
+            raise AIProviderError("OpenAI service connection failed.", provider="openai", status_code=503) from e
 
     @staticmethod
     def _post_json(url: str, body: bytes, headers: Dict[str, str]) -> Dict:
@@ -75,10 +121,12 @@ class GeminiProvider(AIProvider):
                         "parts": [
                             {
                                 "text": (
-                                    "You are Velora Health's AI health assistant. "
-                                    "Use plain language. Never diagnose diseases. "
-                                    "Never replace a doctor. Always include the safety disclaimer.\n\n"
-                                    f"{prompt}"
+                                    "You are Velora Health's intelligent AI medical assistant. "
+                                    "Use plain, empathetic, and clinical language. Never diagnose with certainty. "
+                                    "Explain possible common causes, mention emergency warning signs, "
+                                    "suggest supportive steps, and recommend top accredited hospitals and specialists when relevant.\n\n"
+                                    f"{HOSPITAL_CONTEXT_GUIDELINES}\n\n"
+                                    f"User Request / Question:\n{prompt}"
                                 )
                             }
                         ]
@@ -91,8 +139,21 @@ class GeminiProvider(AIProvider):
             "https://generativelanguage.googleapis.com/v1beta/models/"
             f"{self.model}:generateContent?key={self.api_key}"
         )
-        response = self._post_json(url, body, {"Content-Type": "application/json"})
-        return response["candidates"][0]["content"]["parts"][0]["text"]
+        try:
+            response = self._post_json(url, body, {"Content-Type": "application/json"})
+            return response["candidates"][0]["content"]["parts"][0]["text"]
+        except error.HTTPError as e:
+            if e.code in (400, 401, 403):
+                logger.warning("Gemini authentication failed with status %s", e.code)
+                raise AIProviderError("Gemini authentication failed: Invalid or expired API credentials.", provider="gemini", status_code=e.code) from e
+            if e.code == 429:
+                logger.warning("Gemini rate limit exceeded: %s", e.code)
+                raise AIProviderError("Gemini rate limit exceeded.", provider="gemini", status_code=429) from e
+            logger.warning("Gemini API HTTPError %s", e.code)
+            raise AIProviderError(f"Gemini service returned error code {e.code}.", provider="gemini", status_code=e.code) from e
+        except Exception as e:
+            logger.warning("Gemini request failed: %s", str(e))
+            raise AIProviderError("Gemini service connection failed.", provider="gemini", status_code=503) from e
 
     @staticmethod
     def _post_json(url: str, body: bytes, headers: Dict[str, str]) -> Dict:
@@ -102,37 +163,28 @@ class GeminiProvider(AIProvider):
 
 
 def get_ai_provider() -> AIProvider:
-    provider = settings.ai_provider.lower()
-
-    if provider == "openai":
-        if settings.openai_api_key:
-            return OpenAIProvider(settings.openai_api_key, settings.openai_model)
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="AI provider not configured",
-        )
+    provider = (settings.ai_provider or "auto").lower()
 
     if provider == "gemini":
-        if settings.gemini_api_key:
-            return GeminiProvider(settings.gemini_api_key, settings.gemini_model)
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="AI provider not configured",
-        )
+        if _is_valid_api_key(settings.gemini_api_key):
+            return GeminiProvider(settings.gemini_api_key.strip(), settings.gemini_model)
+        raise AIProviderError("Gemini is selected, but GEMINI_API_KEY is missing or invalid.", provider="none", status_code=503)
 
-    if provider == "local":
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="AI provider not configured",
-        )
+    if provider == "openai":
+        if _is_valid_api_key(settings.openai_api_key):
+            return OpenAIProvider(settings.openai_api_key.strip(), settings.openai_model)
+        raise AIProviderError("OpenAI is selected, but OPENAI_API_KEY is missing or invalid. Set it in backend/.env and restart the API.", provider="none", status_code=503)
 
-    raise HTTPException(
-        status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-        detail="Unsupported AI provider configured",
-    )
+    # Auto mode: Prefer OpenAI, then Gemini.
+    if _is_valid_api_key(settings.openai_api_key):
+        return OpenAIProvider(settings.openai_api_key.strip(), settings.openai_model)
+    if _is_valid_api_key(settings.gemini_api_key):
+        return GeminiProvider(settings.gemini_api_key.strip(), settings.gemini_model)
+
+    raise AIProviderError("No valid external AI API key is configured. Add OPENAI_API_KEY to backend/.env and restart the API.", provider="none", status_code=503)
 
 
 def ensure_disclaimer(text: str) -> str:
     if "consult" in text.lower() and "healthcare professional" in text.lower():
         return text
-    return f"{text}\n\n{DISCLAIMER}"
+    return f"{text}\n\n{SAFETY_NOTICE}"

@@ -42,3 +42,10 @@ class Patient(Base):
     prescriptions = relationship("Prescription", back_populates="patient")
     documents = relationship("MedicalDocument", back_populates="patient")
     ai_interactions = relationship("AIInteraction", back_populates="patient")
+    emergency_card = relationship(
+        "EmergencyCard",
+        back_populates="patient",
+        uselist=False,
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )

@@ -1,3 +1,4 @@
+export { BiomarkerTracker } from "./BiomarkerTracker";
 export { DiagnosisCard } from "./DiagnosisCard";
 export { DocumentCard } from "./DocumentCard";
 export { DocumentPreview } from "./DocumentPreview";

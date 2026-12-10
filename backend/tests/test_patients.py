@@ -89,6 +89,41 @@ def test_create_patient_profile(client):
     assert data["phone"] == "+1 555 123 4567"
 
 
+def test_patient_registration_defers_profile_until_onboarding(client):
+    registration = register_user(client, email="onboarding.patient@example.com")
+
+    assert registration.status_code == 201
+    assert registration.json()["role"] == "PATIENT"
+    assert registration.json()["patient_profile"] is None
+
+    login = client.post(
+        "/auth/login",
+        json={"email": "onboarding.patient@example.com", "password": "Velora@123"},
+    )
+    headers = {"Authorization": f"Bearer {login.json()['access_token']}"}
+
+    # Demographic and contact details are collected through profile onboarding.
+    assert client.get("/patients/me", headers=headers).status_code == 404
+
+    created = client.post("/patients", headers=headers, json=patient_payload())
+    assert created.status_code == 201
+
+    profile = client.get("/patients/me", headers=headers)
+    assert profile.status_code == 200
+    assert profile.json()["user_id"] == registration.json()["id"]
+
+
+def test_patient_profile_cannot_be_created_twice(client):
+    headers = auth_headers(client, email="duplicate.profile@example.com")
+
+    first = client.post("/patients", headers=headers, json=patient_payload())
+    duplicate = client.post("/patients", headers=headers, json=patient_payload())
+
+    assert first.status_code == 201
+    assert duplicate.status_code == 400
+    assert duplicate.json()["detail"] == "Patient profile already exists"
+
+
 def test_read_patient_profile(client):
     headers = auth_headers(client)
     client.post("/patients", headers=headers, json=patient_payload())
@@ -148,6 +183,7 @@ def test_patient_routes_reject_wrong_role(client, db_session):
 
     assert response.status_code == 403
     assert response.json()["detail"] == "Patient role required"
+    assert client.get("/patients/me", headers=headers).status_code == 403
 
 
 def test_patient_validation_rejects_invalid_blood_group(client):

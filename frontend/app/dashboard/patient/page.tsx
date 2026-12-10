@@ -16,7 +16,22 @@ export default function PatientDashboardPage() {
     }
 
     if (error || !data) {
-      return <EmptyState title="Unable to load patient summary" description={error ?? "Please try again shortly."} />;
+      return (
+        <div className="rounded-xl border border-dashed border-border/70 bg-card/80 p-6 space-y-4">
+          <div>
+            <h3 className="font-semibold text-lg">Patient Profile Setup Required</h3>
+            <p className="text-sm text-muted-foreground mt-1">
+              Welcome to Velora Health! Please initialize your patient profile (phone, date of birth, blood group) to view your summary and access care tools.
+            </p>
+          </div>
+          <a
+            href="/dashboard/profile"
+            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow transition hover:bg-primary/90"
+          >
+            Set Up Patient Profile
+          </a>
+        </div>
+      );
     }
 
     return (

@@ -230,6 +230,7 @@ export async function request<TResponse, TBody = never>(
       if (
         error instanceof APIError &&
         error.status === 401 &&
+        error.code !== "NO_ACTIVE_SESSION" &&
         !options.skipAuthRecovery &&
         !recoveredAuthentication &&
         authenticationRecoveryHandler

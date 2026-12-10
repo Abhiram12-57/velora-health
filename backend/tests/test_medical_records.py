@@ -190,6 +190,36 @@ def test_create_medical_record_for_completed_appointment(client, db_session):
     assert record["vital_signs"]["heart_rate"] == 72
 
 
+def test_body_region_records_are_patient_scoped_and_filtered(client, db_session):
+    patient_headers, _, _, _, _, _ = create_completed_record(client, db_session)
+
+    heart_response = client.get("/medical-records/body-region/heart", headers=patient_headers)
+    assert heart_response.status_code == 200
+    assert len(heart_response.json()["records"]) == 1
+    assert heart_response.json()["records"][0]["diagnosis"] == "Stable angina"
+    assert heart_response.json()["appointments"][0]["reason"] == "Routine consultation"
+    assert heart_response.json()["documents"] == []
+
+    empty_response = client.get("/medical-records/body-region/eyes", headers=patient_headers)
+    assert empty_response.status_code == 200
+    assert empty_response.json() == {"records": [], "documents": [], "appointments": []}
+
+    other_patient_headers, _ = create_patient(client, db_session, "other.region.patient@example.com")
+    other_response = client.get("/medical-records/body-region/heart", headers=other_patient_headers)
+    assert other_response.status_code == 200
+    assert other_response.json() == {"records": [], "documents": [], "appointments": []}
+
+
+def test_body_region_records_reject_non_patient_and_unknown_regions(client, db_session):
+    doctor_headers, _ = create_doctor(client, db_session)
+    forbidden = client.get("/medical-records/body-region/heart", headers=doctor_headers)
+    assert forbidden.status_code == 403
+
+    patient_headers, _ = create_patient(client, db_session)
+    unknown = client.get("/medical-records/body-region/unicorn", headers=patient_headers)
+    assert unknown.status_code == 404
+
+
 def test_read_and_update_medical_record(client, db_session):
     _, doctor_headers, _, _, _, record = create_completed_record(client, db_session)
 

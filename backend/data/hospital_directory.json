@@ -1,0 +1,205 @@
+[
+  {
+    "id": "aig-hospitals",
+    "name": "AIG Hospitals (Asian Institute of Gastroenterology)",
+    "city": "Hyderabad",
+    "location": "Mindspace Rd, Gachibowli, Hyderabad, Telangana",
+    "rating": "4.9 / 5.0",
+    "reviews_count": "38,500+ patient reviews",
+    "accreditation": "JCI & NABH Accredited Center of Excellence",
+    "famous_for": [
+      "Medical & Surgical Gastroenterology",
+      "Hepatology & Liver Transplantation",
+      "Advanced Therapeutic Endoscopy & ERCP",
+      "GI Oncology & Robotic Laparoscopic Surgery",
+      "Pancreatobiliary Disorders",
+      "Inflammatory Bowel Disease (IBD) Comprehensive Care"
+    ],
+    "specialties_covered": ["gastroenterology", "liver", "hepatology", "acidity", "heartburn", "acid reflux", "gerd", "stomach", "digestive", "pancreas", "colon", "endoscopy", "general"],
+    "renowned_specialists": [
+      {
+        "name": "Dr. D. Nageshwar Reddy",
+        "designation": "Chairman & Chief of Gastroenterology",
+        "qualification": "MD, DM, D.Sc, FAMS, FRCP, FACG (Padma Bhushan & Padma Shri)",
+        "experience": "35+ years experience",
+        "specialty": "Advanced Interventional Endoscopy & Pancreatobiliary Care"
+      },
+      {
+        "name": "Dr. G. V. Rao",
+        "designation": "Director & Chief of Surgical Gastroenterology",
+        "qualification": "MS, MCh, FRCS (Edin), FACS",
+        "experience": "30+ years experience",
+        "specialty": "Minimally Invasive GI Surgery & Robotic Oncology"
+      },
+      {
+        "name": "Dr. P. N. Rao",
+        "designation": "Chief Hepatologist & Liver Transplant Specialist",
+        "qualification": "MD, DM (Hepatology)",
+        "experience": "25+ years experience",
+        "specialty": "Cirrhosis, Fatty Liver, Hepatitis & Liver Transplant"
+      }
+    ],
+    "emergency_helpline": "+91 40 4244 4222",
+    "consultation_booking": "https://aighospitals.com"
+  },
+  {
+    "id": "apollo-hospitals",
+    "name": "Apollo Health City (Apollo Hospitals)",
+    "city": "Hyderabad",
+    "location": "Road No. 72, Film Nagar, Jubilee Hills, Hyderabad, Telangana",
+    "rating": "4.8 / 5.0",
+    "reviews_count": "52,000+ patient reviews",
+    "accreditation": "JCI & NABH Accredited Super-Specialty Hospital",
+    "famous_for": [
+      "Interventional Cardiology & Coronary Angioplasty",
+      "Orthopedics, Robotic Joint Replacement & Sports Medicine",
+      "Comprehensive Cancer Institute & Proton Therapy",
+      "Neurology, Stroke Unit & Minimally Invasive Neurosurgery",
+      "Emergency Trauma Care & Cardiac ICU"
+    ],
+    "specialties_covered": ["cardiology", "heart", "cardio", "chest pain", "orthopedics", "knee", "knee pain", "joint", "bone", "back pain", "spine", "neurology", "brain", "headache", "stroke", "oncology", "cancer"],
+    "renowned_specialists": [
+      {
+        "name": "Dr. A. Sreenivas Kumar",
+        "designation": "Chief Cardiologist & Director of Interventional Cardiology",
+        "qualification": "MD, DM, FACC, FSCAI, FESC",
+        "experience": "26+ years experience",
+        "specialty": "Complex Coronary Angioplasty, TAVR & Structural Heart Interventions"
+      },
+      {
+        "name": "Dr. K. J. Reddy",
+        "designation": "Senior Consultant Orthopedic & Joint Replacement Surgeon",
+        "qualification": "MS (Ortho), FRCS (Eng), FRCS (Edin), MCh (Ortho)",
+        "experience": "30+ years experience",
+        "specialty": "Robotic Knee Replacement, Arthroscopy & Sports Injury Reconstruction"
+      },
+      {
+        "name": "Dr. Vijay Anand Reddy",
+        "designation": "Director, Apollo Cancer Institute",
+        "qualification": "MD, DNB, ESMO, FUICC",
+        "experience": "28+ years experience",
+        "specialty": "Radiation & Precision Oncology"
+      }
+    ],
+    "emergency_helpline": "1066 / +91 40 2360 7777",
+    "consultation_booking": "https://apollohospitals.com"
+  },
+  {
+    "id": "star-hospitals",
+    "name": "Star Hospitals",
+    "city": "Hyderabad",
+    "location": "Road No. 10, Banjara Hills & Financial District, Nanakramguda, Hyderabad",
+    "rating": "4.8 / 5.0",
+    "reviews_count": "28,000+ patient reviews",
+    "accreditation": "NABH & NABL Accredited Cardiac Sciences Leader",
+    "famous_for": [
+      "Cardiovascular Thoracic Surgery & Pediatric Heart Surgery",
+      "Complex Coronary & Peripheral Vascular Interventions",
+      "Pulmonology & Sleep Medicine",
+      "Joint Replacement & Spine Surgery",
+      "Nephrology & Renal Dialysis Units"
+    ],
+    "specialties_covered": ["cardiology", "cardiac", "heart", "bypass", "valve", "pulmonology", "lungs", "cough", "respiratory", "fever", "orthopedics", "knee", "spine", "nephrology", "hypertension", "blood pressure"],
+    "renowned_specialists": [
+      {
+        "name": "Dr. Gopichand Mannam",
+        "designation": "Chief Cardiothoracic Surgeon & Managing Director",
+        "qualification": "MS, FRCS (Edin), FRCS (Glasg)",
+        "experience": "35+ years experience (Over 30,000 Heart Surgeries)",
+        "specialty": "Minimally Invasive CABG, Valve Repairs & Aortic Aneurysms"
+      },
+      {
+        "name": "Dr. Ramesh Gudapati",
+        "designation": "Chief Interventional Cardiologist",
+        "qualification": "MD, DM (Cardiology), FACC",
+        "experience": "25+ years experience",
+        "specialty": "Complex Coronary Angioplasty, Pacemakers & Heart Failure"
+      },
+      {
+        "name": "Dr. Neelam V. Mohan",
+        "designation": "Senior Consultant Pediatric Cardiologist",
+        "qualification": "MD, DNB (Pediatrics), FNB",
+        "experience": "20+ years experience",
+        "specialty": "Congenital Heart Defects & Interventional Cardiology"
+      }
+    ],
+    "emergency_helpline": "+91 40 4477 7777",
+    "consultation_booking": "https://starhospitals.in"
+  },
+  {
+    "id": "yashoda-hospitals",
+    "name": "Yashoda Hospitals",
+    "city": "Hyderabad",
+    "location": "Somajiguda, Hitec City, Malakpet & Secunderabad, Hyderabad, Telangana",
+    "rating": "4.8 / 5.0",
+    "reviews_count": "45,000+ patient reviews",
+    "accreditation": "NABH & NABL Accredited Multi-Specialty Quaternary Care",
+    "famous_for": [
+      "Advanced Cancer Institute (MR-Linac, RapidArc Radiation)",
+      "Neurosciences & Comprehensive Epilepsy / Stroke Centers",
+      "Interventional Pulmonology & Lung Transplant",
+      "Nephrology, Urology & Multi-Organ Transplant Center",
+      "Orthopedics, Spine & Joint Reconstruction"
+    ],
+    "specialties_covered": ["neurology", "neuro", "brain", "headache", "spine", "pulmonology", "respiratory", "cough", "cold", "asthma", "oncology", "cancer", "nephrology", "kidney", "diabetes", "anemia", "general"],
+    "renowned_specialists": [
+      {
+        "name": "Dr. P. N. Rao",
+        "designation": "Senior Consultant Surgical Oncologist",
+        "qualification": "MS, MCh (Surgical Oncology)",
+        "experience": "25+ years experience",
+        "specialty": "Robotic Cancer Surgery & Head-Neck / Gastrointestinal Oncology"
+      },
+      {
+        "name": "Dr. G. Srinivas",
+        "designation": "Senior Interventional Pulmonologist & Sleep Specialist",
+        "qualification": "MD (Pulmonary Medicine), FCCP (USA), FAPSR",
+        "experience": "22+ years experience",
+        "specialty": "Bronchoscopy, Severe Asthma, COPD & Interstitial Lung Diseases"
+      },
+      {
+        "name": "Dr. R. Rajasekhar",
+        "designation": "Chief Neurologist & Stroke Specialist",
+        "qualification": "MD, DM (Neurology)",
+        "experience": "24+ years experience",
+        "specialty": "Migraine Management, Stroke Thrombolysis & Movement Disorders"
+      }
+    ],
+    "emergency_helpline": "+91 40 4567 4567",
+    "consultation_booking": "https://yashodahospitals.com"
+  },
+  {
+    "id": "continental-hospitals",
+    "name": "Continental Hospitals",
+    "city": "Hyderabad",
+    "location": "Plot No. 3, Road No. 2, Financial District, Gachibowli, Hyderabad, Telangana",
+    "rating": "4.7 / 5.0",
+    "reviews_count": "22,000+ patient reviews",
+    "accreditation": "JCI & NABH Accredited International Standard Healthcare",
+    "famous_for": [
+      "Gastroenterology & Liver Sciences",
+      "Medical & Surgical Oncology",
+      "Emergency, Trauma & Critical Care Infrastructure",
+      "Endocrinology & Diabetic Foot Clinic"
+    ],
+    "specialties_covered": ["gastroenterology", "diabetes", "blood sugar", "endocrinology", "cardiology", "oncology", "trauma", "general"],
+    "renowned_specialists": [
+      {
+        "name": "Dr. Guru N. Reddy",
+        "designation": "Founder Chairman & Senior Gastroenterologist",
+        "qualification": "MD, FACP, FACG, FASGE, AGAF (USA)",
+        "experience": "32+ years experience",
+        "specialty": "Complex GI Disorders, Endoscopy & Liver Disease"
+      },
+      {
+        "name": "Dr. Meeraji Rao",
+        "designation": "Senior Consultant Interventional Cardiologist",
+        "qualification": "MD, DM (Cardiology)",
+        "experience": "20+ years experience",
+        "specialty": "Angioplasty, Hypertension & Cardiac Rehabilitation"
+      }
+    ],
+    "emergency_helpline": "+91 40 6700 0000",
+    "consultation_booking": "https://continentalhospitals.com"
+  }
+]

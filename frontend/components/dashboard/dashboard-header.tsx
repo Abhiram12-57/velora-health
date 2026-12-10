@@ -3,16 +3,22 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Menu, PanelLeftClose, UserCircle2 } from "lucide-react";
+import { Bell, HeartPulse, LogOut, Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
+import { useNotifications } from "@/hooks/useNotifications";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { CommandMenu } from "@/components/dashboard/CommandMenu";
 import { DashboardNav } from "@/components/dashboard/dashboard-nav";
 
 export function DashboardHeader({ title }: { title: string }) {
   const { user, logout } = useAuth();
+  const { data: notifications } = useNotifications();
   const [open, setOpen] = useState(false);
   const router = useRouter();
+
+  const unreadCount = notifications?.filter((n) => n.status === "unread").length ?? 0;
 
   async function handleLogout(): Promise<void> {
     await logout();
@@ -20,43 +26,70 @@ export function DashboardHeader({ title }: { title: string }) {
   }
 
   return (
-    <header className="sticky top-0 z-20 border-b border-border/70 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center gap-3">
+    <header className="sticky top-0 z-20 border-b border-border bg-card/85 backdrop-blur-md transition-colors duration-200">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8 gap-4">
+        {/* Left Side: Mobile Menu Trigger & Page Title */}
+        <div className="flex items-center gap-3 min-w-0">
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon-sm" className="lg:hidden" aria-label="Open navigation menu">
-                <Menu className="h-4 w-4" />
+              <Button variant="ghost" size="icon-sm" className="lg:hidden text-foreground" aria-label="Open navigation menu">
+                <Menu className="h-5 w-5" />
               </Button>
             </SheetTrigger>
-            <SheetContent side="left" className="w-72 p-0">
-              <SheetHeader className="border-b px-4 py-4">
-                <SheetTitle className="text-left">Navigation</SheetTitle>
+            <SheetContent side="left" className="w-72 p-0 bg-card border-border">
+              <SheetHeader className="border-b border-border px-5 py-4">
+                <div className="flex items-center gap-2">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+                    <HeartPulse className="h-5 w-5" />
+                  </div>
+                  <SheetTitle className="text-left font-bold text-foreground">Velora Health</SheetTitle>
+                </div>
               </SheetHeader>
               <div className="p-4">
                 <DashboardNav onNavigate={() => setOpen(false)} />
               </div>
             </SheetContent>
           </Sheet>
-          <div className="hidden rounded-lg bg-primary/10 p-2 text-primary lg:flex">
-            <PanelLeftClose className="h-5 w-5" />
-          </div>
-          <div>
-            <p className="text-sm font-medium text-muted-foreground">Healthcare portal</p>
-            <h2 className="text-base font-semibold text-foreground">{title}</h2>
+
+          <div className="truncate">
+            <h2 className="text-base font-bold text-foreground truncate">{title}</h2>
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
-          <div className="hidden items-center gap-2 rounded-full border border-border/70 bg-muted/50 px-3 py-1.5 text-sm text-muted-foreground sm:flex">
-            <UserCircle2 className="h-4 w-4" />
-            <span>{user?.full_name ?? "Signed in"}</span>
-          </div>
-          <Button asChild variant="outline" size="sm">
-            <Link href="/dashboard/profile">Profile</Link>
-          </Button>
-          <Button variant="ghost" size="sm" onClick={() => void handleLogout()}>
-            Sign out
+        {/* Center: Command Search Menu */}
+        <CommandMenu />
+
+        {/* Right Side Controls: Theme, Notifications, Profile, Sign Out */}
+        <div className="flex items-center gap-2.5 shrink-0">
+          {/* Theme Toggle */}
+          <ThemeToggle />
+
+          {/* Notifications Button */}
+          <Link href="/dashboard/notifications" title="Care Alerts & Notifications">
+            <Button variant="outline" size="icon-sm" className="relative rounded-full border-border text-muted-foreground hover:text-primary">
+              <Bell className="h-4 w-4" />
+              {unreadCount > 0 && (
+                <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-amber-500 text-[9px] font-bold text-slate-950 ring-2 ring-card">
+                  {unreadCount > 9 ? "9+" : unreadCount}
+                </span>
+              )}
+            </Button>
+          </Link>
+
+          {/* User Profile Pill */}
+          <Link href="/dashboard/profile">
+            <div className="flex items-center gap-2.5 rounded-full border border-border bg-muted/60 px-3 py-1.5 text-xs text-foreground hover:border-primary/40 transition">
+              <div className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/20 text-primary font-bold text-xs">
+                {user?.full_name?.charAt(0) ?? "U"}
+              </div>
+              <span className="font-semibold hidden sm:inline">{user?.full_name ?? "Signed in"}</span>
+            </div>
+          </Link>
+
+          {/* Sign Out Button */}
+          <Button variant="ghost" size="sm" onClick={() => void handleLogout()} className="text-muted-foreground hover:text-destructive hover:bg-destructive/10 text-xs">
+            <LogOut className="h-4 w-4 sm:mr-1.5" />
+            <span className="hidden sm:inline">Sign out</span>
           </Button>
         </div>
       </div>

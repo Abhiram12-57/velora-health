@@ -11,9 +11,11 @@ from app.schemas.appointment import (
     AppointmentCancel,
     AppointmentCreate,
     AppointmentNotes,
+    AppointmentPreparationResponse,
     AppointmentResponse,
     AvailableSlotsResponse,
 )
+
 from app.services.appointment_service import (
     add_appointment_notes,
     book_appointment,
@@ -208,3 +210,18 @@ def read_doctor_available_slots(
         appointment_date=appointment_date,
         slots=slots,
     )
+
+
+@router.post(
+    "/appointments/{appointment_id}/prepare",
+    response_model=AppointmentPreparationResponse,
+    summary="Generate intelligent preparation brief, questions, and checklist for an appointment",
+)
+def prepare_appointment(
+    appointment_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    from app.services.appointment_service import prepare_appointment_intelligence
+    return prepare_appointment_intelligence(db, current_user, appointment_id)
+

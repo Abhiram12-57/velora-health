@@ -45,8 +45,8 @@ export interface AuthSession {
 export interface AuthContextValue extends AuthSession {
   authenticated: boolean;
   loading: boolean;
-  login: (credentials: LoginCredentials) => Promise<void>;
-  register: (credentials: RegisterCredentials) => Promise<void>;
+  login: (credentials: LoginCredentials) => Promise<AuthUser | null>;
+  register: (credentials: RegisterCredentials) => Promise<AuthUser | null>;
   logout: () => Promise<void>;
   refreshSession: () => Promise<boolean>;
 }

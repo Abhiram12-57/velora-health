@@ -5,6 +5,7 @@ export { ChatWindow } from "./ChatWindow";
 export { ConversationCard } from "./ConversationCard";
 export { ConversationList } from "./ConversationList";
 export { EmptyState } from "./EmptyState";
+export { HospitalDirectoryCard } from "./HospitalDirectoryCard";
 export { LoadingConversation } from "./LoadingConversation";
 export { MedicalSummaryCard } from "./MedicalSummaryCard";
 export { PromptSuggestions } from "./PromptSuggestions";

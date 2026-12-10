@@ -109,3 +109,17 @@ class AvailableSlotsResponse(BaseModel):
     doctor_id: int
     appointment_date: date
     slots: List[AvailableSlot]
+
+
+class AppointmentPreparationResponse(BaseModel):
+    appointment_id: int
+    doctor_name: str
+    specialty: str
+    reason_for_visit: str
+    date: str
+    time: str
+    questions_to_ask: List[str]
+    documents_to_bring: List[str]
+    topics_to_discuss: List[str]
+    disclaimer: str
+

@@ -1,7 +1,11 @@
 {
   "compilerOptions": {
     "target": "ES2017",
-    "lib": ["dom", "dom.iterable", "esnext"],
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "esnext"
+    ],
     "allowJs": true,
     "skipLibCheck": true,
     "strict": true,
@@ -19,7 +23,9 @@
       }
     ],
     "paths": {
-      "@/*": ["./*"]
+      "@/*": [
+        "./*"
+      ]
     }
   },
   "include": [
@@ -28,7 +34,33 @@
     "**/*.tsx",
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts",
-    "**/*.mts"
+    "**/*.mts",
+    ".next-e2e/types/**/*.ts",
+    ".next-e2e/dev/types/**/*.ts",
+    ".next-e2e-5696/types/**/*.ts",
+    ".next-e2e-5696/dev/types/**/*.ts",
+    ".next-e2e-5588/types/**/*.ts",
+    ".next-e2e-5588/dev/types/**/*.ts",
+    ".next-e2e-23380/types/**/*.ts",
+    ".next-e2e-23380/dev/types/**/*.ts",
+    ".next-e2e-19304/types/**/*.ts",
+    ".next-e2e-19304/dev/types/**/*.ts",
+    ".next-e2e-9252/types/**/*.ts",
+    ".next-e2e-9252/dev/types/**/*.ts",
+    ".next-e2e-3960/types/**/*.ts",
+    ".next-e2e-3960/dev/types/**/*.ts",
+    ".next-e2e-9824/types/**/*.ts",
+    ".next-e2e-9824/dev/types/**/*.ts",
+    ".next-e2e-22312/types/**/*.ts",
+    ".next-e2e-22312/dev/types/**/*.ts",
+    ".next-e2e-3224/types/**/*.ts",
+    ".next-e2e-3224/dev/types/**/*.ts",
+    ".next-e2e-19700/types/**/*.ts",
+    ".next-e2e-19700/dev/types/**/*.ts",
+    ".next-e2e-9408/types/**/*.ts",
+    ".next-e2e-9408/dev/types/**/*.ts"
   ],
-  "exclude": ["node_modules"]
+  "exclude": [
+    "node_modules"
+  ]
 }

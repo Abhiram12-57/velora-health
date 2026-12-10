@@ -1,3 +1,6 @@
+import hashlib
+import logging
+import secrets
 from datetime import datetime, timedelta
 from typing import Optional
 
@@ -12,16 +15,35 @@ from app.auth.security import (
     verify_refresh_token,
 )
 from app.core.config import settings
+from app.crud.password_reset_token import (
+    create_reset_token,
+    get_reset_token_by_hash,
+    invalidate_all_user_reset_tokens,
+    mark_reset_token_used,
+)
 from app.crud.refresh_session import (
     create_session,
     get_session_by_hash,
+    revoke_all_user_sessions,
     revoke_session,
     revoke_token_family,
     update_last_used,
 )
-from app.crud.user import create_user, get_user_by_email, update_user
+from app.crud.user import (
+    create_user,
+    get_user_by_email,
+    get_user_by_id,
+    update_user,
+    update_user_password,
+)
 from app.models.user import User
 from app.schemas.user import Token, UserCreate, UserLogin, UserUpdate
+
+logger = logging.getLogger(__name__)
+
+
+def hash_reset_token(token: str) -> str:
+    return hashlib.sha256(token.encode("utf-8")).hexdigest()
 
 
 def register_user(db: Session, user: UserCreate) -> User:
@@ -165,3 +187,77 @@ def update_current_user(
             )
 
     return update_user(db, current_user, user_update)
+
+
+def request_password_reset(db: Session, email: str) -> str:
+    user = get_user_by_email(db, email)
+
+    if user and user.is_active:
+        invalidate_all_user_reset_tokens(db, user.id)
+
+        raw_token = secrets.token_urlsafe(32)
+        token_hash = hash_reset_token(raw_token)
+        expires_at = datetime.utcnow() + timedelta(
+            minutes=settings.password_reset_expiry_minutes
+        )
+
+        create_reset_token(
+            db,
+            user_id=user.id,
+            token_hash=token_hash,
+            expires_at=expires_at,
+        )
+
+        from app.services.email_service import send_password_reset_email
+
+        delivery = send_password_reset_email(user.email, raw_token)
+        if not delivery.get("sent"):
+            # Keep the public response generic, but make an undelivered link unusable.
+            reset_record = get_reset_token_by_hash(db, token_hash)
+            if reset_record is not None:
+                mark_reset_token_used(db, reset_record)
+
+    return "If an account exists for this email, a password reset link has been sent."
+
+
+
+def reset_password_with_token(db: Session, token: str, new_password: str) -> str:
+    if not token or not token.strip():
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Password reset token is required",
+        )
+
+    token_hash = hash_reset_token(token.strip())
+    reset_token = get_reset_token_by_hash(db, token_hash)
+
+    if not reset_token:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid or expired password reset token",
+        )
+
+    if reset_token.used_at is not None:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Password reset token has already been used",
+        )
+
+    if reset_token.expires_at <= datetime.utcnow():
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Password reset token has expired",
+        )
+
+    user = get_user_by_id(db, reset_token.user_id)
+    if not user or not user.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Associated user account is invalid or inactive",
+        )
+
+    update_user_password(db, user, new_password)
+    mark_reset_token_used(db, reset_token)
+    revoke_all_user_sessions(db, user.id)
+
+    return "Password reset successfully. You can now log in."

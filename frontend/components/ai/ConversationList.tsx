@@ -1,8 +1,8 @@
-import type { Conversation } from "@/types/ai";
+import type { Conversation, ConversationListItem } from "@/types/ai";
 import { ConversationCard } from "./ConversationCard";
 
 interface ConversationListProps {
-  conversations: Conversation[];
+  conversations: (Conversation | ConversationListItem)[];
 }
 
 export function ConversationList({ conversations }: Readonly<ConversationListProps>) {

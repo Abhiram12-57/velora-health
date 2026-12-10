@@ -21,6 +21,10 @@ from app.api.notifications import router as notifications_router
 from app.api.patients import router as patients_router
 from app.api.prescriptions import router as prescriptions_router
 from app.api.users import router as users_router
+from app.api.abdm import router as abdm_router
+from app.api.stress_assessment import router as stress_assessment_router
+from app.api.clinical_trials import router as clinical_trials_router
+from app.api.emergency_cards import router as emergency_cards_router
 from app.core.config import settings
 from app.core.observability import configure_logging
 from app.core.security import apply_security_headers
@@ -72,6 +76,10 @@ app.include_router(medical_records_router)
 app.include_router(prescriptions_router)
 app.include_router(documents_router)
 app.include_router(notifications_router)
+app.include_router(abdm_router)
+app.include_router(stress_assessment_router)
+app.include_router(clinical_trials_router)
+app.include_router(emergency_cards_router)
 
 
 @app.get("/")

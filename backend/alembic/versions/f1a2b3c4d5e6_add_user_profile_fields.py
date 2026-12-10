@@ -23,48 +23,49 @@ user_role_enum = sa.Enum("PATIENT", "DOCTOR", "ADMIN", name="user_role")
 def upgrade() -> None:
     bind = op.get_bind()
     user_role_enum.create(bind, checkfirst=True)
+    insp = sa.inspect(bind)
+    cols = [c["name"] for c in insp.get_columns("users")]
 
-    op.add_column(
-        "users",
-        sa.Column(
-            "role",
-            user_role_enum,
-            nullable=False,
-            server_default="PATIENT",
-        ),
-    )
-    op.add_column(
-        "users",
-        sa.Column(
-            "is_active",
-            sa.Boolean(),
-            nullable=False,
-            server_default=sa.text("true"),
-        ),
-    )
-    op.add_column(
-        "users",
-        sa.Column(
-            "created_at",
-            sa.DateTime(),
-            nullable=False,
-            server_default=sa.text("CURRENT_TIMESTAMP"),
-        ),
-    )
-    op.add_column(
-        "users",
-        sa.Column(
-            "updated_at",
-            sa.DateTime(),
-            nullable=False,
-            server_default=sa.text("CURRENT_TIMESTAMP"),
-        ),
-    )
-
-    op.alter_column("users", "role", server_default=None)
-    op.alter_column("users", "is_active", server_default=None)
-    op.alter_column("users", "created_at", server_default=None)
-    op.alter_column("users", "updated_at", server_default=None)
+    if "role" not in cols:
+        op.add_column(
+            "users",
+            sa.Column(
+                "role",
+                user_role_enum,
+                nullable=False,
+                server_default="PATIENT",
+            ),
+        )
+    if "is_active" not in cols:
+        op.add_column(
+            "users",
+            sa.Column(
+                "is_active",
+                sa.Boolean(),
+                nullable=False,
+                server_default=sa.text("true"),
+            ),
+        )
+    if "created_at" not in cols:
+        op.add_column(
+            "users",
+            sa.Column(
+                "created_at",
+                sa.DateTime(),
+                nullable=False,
+                server_default=sa.text("CURRENT_TIMESTAMP"),
+            ),
+        )
+    if "updated_at" not in cols:
+        op.add_column(
+            "users",
+            sa.Column(
+                "updated_at",
+                sa.DateTime(),
+                nullable=False,
+                server_default=sa.text("CURRENT_TIMESTAMP"),
+            ),
+        )
 
 
 def downgrade() -> None:

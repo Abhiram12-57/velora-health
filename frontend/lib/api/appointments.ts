@@ -2,7 +2,7 @@ import { apiClient } from "./client";
 import type { Appointment, BookingRequest, TimeSlot } from "@/types/appointment";
 interface BackendAppointment { id: number; doctor_id: number; patient_id: number; appointment_date: string; appointment_start: string; appointment_end: string; status: Appointment["status"]; meeting_type: Appointment["type"]; reason: string; }
 interface BackendSlot { start: string; end: string; }
-export interface DoctorOption { id: number; specialization: string; hospital_name?: string | null; }
+export interface DoctorOption { id: number; name?: string; specialization: string; hospital_name?: string | null; }
 const map = (a: BackendAppointment): Appointment => ({ id: String(a.id), title: a.reason, patientName: `Patient #${a.patient_id}`, doctorName: `Doctor #${a.doctor_id}`, startsAt: `${a.appointment_date}T${a.appointment_start}`, endsAt: `${a.appointment_date}T${a.appointment_end}`, status: a.status, type: a.meeting_type });
 const list = async (path: string) => (await apiClient.get<BackendAppointment[]>(path)).map(map);
 export const getAppointments = () => list("/appointments/me");

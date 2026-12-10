@@ -35,12 +35,14 @@ function normalizeBaseUrl(value: string): string {
 
 export const API_CONFIG = Object.freeze({
   apiVersion: "v1",
-  baseUrl: normalizeBaseUrl(
-    readRequiredEnvironmentVariable(
-      REQUIRED_ENVIRONMENT_VARIABLES.apiBaseUrl,
-      process.env.NEXT_PUBLIC_API_URL,
-    ),
-  ),
+  get baseUrl(): string {
+    if (typeof window !== "undefined" && window.location?.origin) {
+      return `${window.location.origin}/api`;
+    }
+    return normalizeBaseUrl(
+      process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000/api",
+    );
+  },
   defaultHeaders: DEFAULT_HEADERS,
   jsonContentType: JSON_CONTENT_TYPE,
   retry: DEFAULT_RETRY_OPTIONS,

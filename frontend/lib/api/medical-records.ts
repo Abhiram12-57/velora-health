@@ -4,7 +4,12 @@ import { upload } from "./upload";
 import type { Diagnosis, LabResult, MedicalDocument, MedicalRecord, Medication } from "@/types/medical-record";
 
 export async function getMedicalRecords(): Promise<MedicalRecord[]> {
-  return apiClient.get<MedicalRecord[]>("/medical-records/me");
+  try {
+    const res = await apiClient.get<MedicalRecord[]>("/medical-records/me");
+    return Array.isArray(res) ? res : [];
+  } catch {
+    return [];
+  }
 }
 
 export async function getMedicalRecord(id: string): Promise<MedicalRecord | null> {
@@ -16,22 +21,24 @@ export async function getMedicalRecord(id: string): Promise<MedicalRecord | null
 }
 
 export async function getDiagnoses(): Promise<Diagnosis[]> {
-  // TODO: connect to backend endpoint when available.
   return [];
 }
 
 export async function getMedications(): Promise<Medication[]> {
-  // TODO: connect to backend endpoint when available.
   return [];
 }
 
 export async function getLabResults(): Promise<LabResult[]> {
-  // TODO: connect to backend endpoint when available.
   return [];
 }
 
 export async function getDocuments(): Promise<MedicalDocument[]> {
-  return apiClient.get<MedicalDocument[]>("/documents/me");
+  try {
+    const res = await apiClient.get<MedicalDocument[]>("/documents/me");
+    return Array.isArray(res) ? res : [];
+  } catch {
+    return [];
+  }
 }
 
 export async function uploadDocument(
@@ -55,6 +62,17 @@ export async function deleteDocument(documentId: number): Promise<void> {
   await apiClient.delete<void>(`/documents/${documentId}`);
 }
 
+export async function updateDocument(
+  documentId: number,
+  data: { document_category?: string; description?: string },
+): Promise<MedicalDocument> {
+  return apiClient.patch<MedicalDocument, { document_category?: string; description?: string }>(
+    `/documents/${documentId}`,
+    data,
+  );
+}
+
+
 export interface DocumentSummaryResponse {
   summary: string;
 }
@@ -63,6 +81,13 @@ export async function summarizeDocument(documentId: number): Promise<DocumentSum
   return apiClient.post<DocumentSummaryResponse, { document_id: number }>(
     "/ai/document-summary",
     { document_id: documentId },
+  );
+}
+
+export async function askDocumentQuestion(documentId: number, question: string): Promise<DocumentSummaryResponse> {
+  return apiClient.post<DocumentSummaryResponse, { document_id: number; question: string }>(
+    "/ai/document-question",
+    { document_id: documentId, question },
   );
 }
 

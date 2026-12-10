@@ -1,7 +1,7 @@
 fastapi
 uvicorn[standard]
 sqlalchemy>=2.0,<2.1
-greenlet>=3.2.3
+greenlet>=3.2.3,<3.2.5
 pydantic[email]
 psycopg2-binary
 python-dotenv
@@ -9,6 +9,10 @@ python-jose[cryptography]
 passlib
 bcrypt<5
 python-multipart
+Pillow
+pypdf
+PyMuPDF
+rapidocr-onnxruntime
 slowapi
 pypdf
 pytest

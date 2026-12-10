@@ -463,3 +463,50 @@ def cancel_visible_appointment(
         NotificationPriority.HIGH,
     )
     return cancelled_appointment
+
+
+def prepare_appointment_intelligence(
+    db: Session,
+    current_user: User,
+    appointment_id: int,
+) -> dict:
+    appt = get_visible_appointment(db, current_user, appointment_id)
+    doc_name = f"Dr. {appt.doctor.user.full_name}" if appt.doctor and appt.doctor.user else "your healthcare specialist"
+    specialty = appt.doctor.specialty if appt.doctor else "General Consultation"
+    reason = appt.reason or "General Health Follow-up"
+
+    questions = [
+        f"What are the most likely causes of my symptoms regarding '{reason}'?",
+        "Are there any specific diagnostic tests, blood panels, or imaging studies needed to confirm this?",
+        "What are the expected side effects or interactions of any suggested treatments?",
+        "What lifestyle, dietary, or posture modifications can support my recovery?",
+        "What specific red-flag symptoms should prompt me to contact you or seek urgent emergency evaluation?",
+    ]
+
+    documents = [
+        "Government Photo ID & ABHA Card / Number",
+        "Recent blood reports, CBC, lipid profile, or metabolic panels from the last 6 months",
+        "Up-to-date prescription list with current drug dosages and allergy notes",
+        "Previous imaging reports (X-rays, MRI, Ultrasound) related to this concern",
+    ]
+
+    topics = [
+        "Chronological symptom timeline: exact start date, triggers, and severity changes",
+        "Home remedies, over-the-counter medications, or previous therapies attempted",
+        "Relevant family medical history (cardiovascular, metabolic, or autoimmune conditions)",
+        "Goals for consultation and target timeline for symptom improvement",
+    ]
+
+    return {
+        "appointment_id": appt.id,
+        "doctor_name": doc_name,
+        "specialty": specialty,
+        "reason_for_visit": reason,
+        "date": appt.appointment_date.isoformat(),
+        "time": appt.appointment_start.strftime("%H:%M"),
+        "questions_to_ask": questions,
+        "documents_to_bring": documents,
+        "topics_to_discuss": topics,
+        "disclaimer": "This pre-consultation brief is educational and helps organize your consultation. It does not diagnose medical conditions or prescribe treatments.",
+    }
+

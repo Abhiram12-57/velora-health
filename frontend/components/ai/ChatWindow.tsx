@@ -1,20 +1,40 @@
+"use client";
+
+import { useEffect, useRef } from "react";
 import type { ConversationMessage } from "@/types/ai";
 import { ChatMessage } from "./ChatMessage";
 
 interface ChatWindowProps {
   messages: ConversationMessage[];
+  onRegenerate?: () => void;
 }
 
-export function ChatWindow({ messages }: Readonly<ChatWindowProps>) {
+export function ChatWindow({ messages, onRegenerate }: Readonly<ChatWindowProps>) {
+  const bottomRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages]);
+
+  const lastAssistantIndex = messages.reduce((lastIdx, m, idx) => (m.role === "assistant" ? idx : lastIdx), -1);
+
   return (
-    <section className="rounded-xl border border-border/70 bg-background/70 p-4" aria-label="Chat window">
-      <div className="space-y-3" role="log" aria-live="polite">
-        {messages.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Start a conversation to see placeholder responses here.</p>
-        ) : (
-          messages.map((message) => <ChatMessage key={message.id} message={message} />)
-        )}
-      </div>
-    </section>
+    <div className="space-y-4 max-h-[600px] overflow-y-auto pr-1" role="log" aria-live="polite">
+      {messages.length === 0 ? (
+        <div className="text-center py-12 text-sm text-muted-foreground">
+          No messages yet. Ask a question or select a suggested topic to begin.
+        </div>
+      ) : (
+        messages.map((message, idx) => (
+          <ChatMessage
+            key={message.id || `msg-${idx}`}
+            message={message}
+            onRegenerate={onRegenerate}
+            isLastAssistantMessage={idx === lastAssistantIndex}
+          />
+        ))
+      )}
+      <div ref={bottomRef} />
+    </div>
   );
 }

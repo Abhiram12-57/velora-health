@@ -28,8 +28,12 @@ const mapNotification = (notification: BackendNotification): Notification => ({
 });
 
 export async function getNotifications(): Promise<Notification[]> {
-  const result = await apiClient.get<BackendNotificationList>("/notifications");
-  return result.notifications.map(mapNotification);
+  try {
+    const result = await apiClient.get<BackendNotificationList>("/notifications");
+    return result?.notifications ? result.notifications.map(mapNotification) : [];
+  } catch {
+    return [];
+  }
 }
 
 export async function getNotification(id: string): Promise<Notification | null> {

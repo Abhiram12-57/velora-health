@@ -26,6 +26,24 @@ class Settings:
     gemini_model: str
     log_level: str
     rate_limit: str
+    abdm_enabled: bool
+    abdm_mode: str
+    abdm_base_url: str
+    abdm_client_id: Optional[str]
+    abdm_client_secret: Optional[str]
+    abdm_cm_id: str
+    abdm_hfr_base_url: str
+    abdm_hpr_base_url: str
+    abdm_uhi_base_url: str
+    smtp_host: Optional[str]
+    smtp_port: int
+    smtp_username: Optional[str]
+    smtp_password: Optional[str]
+    smtp_from_email: str
+    smtp_from_name: str
+    smtp_use_tls: bool
+    frontend_base_url: str
+    password_reset_expiry_minutes: int
 
     def __init__(self) -> None:
         self.database_url = self._get_required("DATABASE_URL")
@@ -46,13 +64,39 @@ class Settings:
                 "http://127.0.0.1:3001",
             ],
         )
-        self.ai_provider = os.getenv("AI_PROVIDER", "openai")
+        self.ai_provider = os.getenv("AI_PROVIDER", "auto")
         self.openai_api_key = os.getenv("OPENAI_API_KEY")
         self.openai_model = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
         self.gemini_api_key = os.getenv("GEMINI_API_KEY")
         self.gemini_model = os.getenv("GEMINI_MODEL", "gemini-1.5-flash")
         self.log_level = os.getenv("LOG_LEVEL", "INFO")
         self.rate_limit = os.getenv("RATE_LIMIT", "120/minute")
+        self.abdm_enabled = os.getenv("ABDM_ENABLED", "false").lower() in ("true", "1", "yes")
+        self.abdm_mode = os.getenv("ABDM_MODE", "sandbox").lower()
+        self.abdm_base_url = os.getenv("ABDM_BASE_URL", "https://dev.abdm.gov.in").rstrip("/")
+        self.abdm_client_id = os.getenv("ABDM_CLIENT_ID")
+        self.abdm_client_secret = os.getenv("ABDM_CLIENT_SECRET")
+        self.abdm_cm_id = os.getenv("ABDM_CM_ID", "sbx")
+        self.abdm_hfr_base_url = os.getenv("ABDM_HFR_BASE_URL", "https://hspsbx.abdm.gov.in").rstrip("/")
+        self.abdm_hpr_base_url = os.getenv("ABDM_HPR_BASE_URL", "https://hpridsbx.abdm.gov.in").rstrip("/")
+        self.abdm_uhi_base_url = os.getenv("ABDM_UHI_BASE_URL", "https://uhi-dev.abdm.gov.in").rstrip("/")
+        self.smtp_host = os.getenv("SMTP_HOST")
+        self.smtp_port = int(os.getenv("SMTP_PORT", "587"))
+        self.smtp_username = os.getenv("SMTP_USERNAME")
+        self.smtp_password = os.getenv("SMTP_PASSWORD")
+        self.smtp_from_email = os.getenv("SMTP_FROM_EMAIL", "teamvelorahealth@gmail.com")
+        self.smtp_from_name = os.getenv("SMTP_FROM_NAME", "Velora Health")
+        self.smtp_use_tls = os.getenv("SMTP_USE_TLS", "true").lower() in ("true", "1", "yes")
+        self.frontend_base_url = os.getenv(
+            "FRONTEND_URL",
+            os.getenv("FRONTEND_BASE_URL", "http://localhost:3000"),
+        ).rstrip("/")
+        self.password_reset_expiry_minutes = int(
+            os.getenv("PASSWORD_RESET_EXPIRY_MINUTES", "15")
+        )
+        if not 1 <= self.password_reset_expiry_minutes <= 60:
+            raise ValueError("PASSWORD_RESET_EXPIRY_MINUTES must be between 1 and 60")
+
 
     @staticmethod
     def _get_required(key: str) -> str:
