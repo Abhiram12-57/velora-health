@@ -16,11 +16,11 @@ depends_on = None
 
 def upgrade() -> None:
     with op.batch_alter_table("stress_assessments") as batch:
-        batch.alter_column("consent_given", existing_type=sa.Boolean(), server_default=sa.text("0"))
+        batch.alter_column("consent_given", existing_type=sa.Boolean(), server_default=sa.false())
     with op.batch_alter_table("clinical_trials") as batch:
         batch.alter_column("target_sample_size", existing_type=sa.Integer(), server_default="0")
     with op.batch_alter_table("trial_participants") as batch:
-        batch.alter_column("consent_obtained", existing_type=sa.Boolean(), server_default=sa.text("0"))
+        batch.alter_column("consent_obtained", existing_type=sa.Boolean(), server_default=sa.false())
     with op.batch_alter_table("trial_protocols") as batch:
         batch.alter_column("approval_status", existing_type=sa.String(length=50), server_default="Not submitted")
     with op.batch_alter_table("regulatory_submissions") as batch:
@@ -35,8 +35,8 @@ def downgrade() -> None:
     with op.batch_alter_table("trial_protocols") as batch:
         batch.alter_column("approval_status", existing_type=sa.String(length=50), server_default="Approved")
     with op.batch_alter_table("trial_participants") as batch:
-        batch.alter_column("consent_obtained", existing_type=sa.Boolean(), server_default=sa.text("1"))
+        batch.alter_column("consent_obtained", existing_type=sa.Boolean(), server_default=sa.true())
     with op.batch_alter_table("clinical_trials") as batch:
         batch.alter_column("target_sample_size", existing_type=sa.Integer(), server_default="100")
     with op.batch_alter_table("stress_assessments") as batch:
-        batch.alter_column("consent_given", existing_type=sa.Boolean(), server_default=sa.text("1"))
+        batch.alter_column("consent_given", existing_type=sa.Boolean(), server_default=sa.true())
