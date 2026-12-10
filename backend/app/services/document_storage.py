@@ -34,6 +34,17 @@ class LocalDocumentStorage:
     def build_filename(self, extension: str) -> str:
         return f"{uuid4().hex}.{extension}"
 
+    def read_upload(self, file: BinaryIO) -> bytes:
+        content = file.read(MAX_FILE_SIZE_BYTES + 1)
+        if len(content) > MAX_FILE_SIZE_BYTES:
+            raise HTTPException(status_code=413, detail="File size exceeds 25 MB limit")
+        if not content:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Uploaded file cannot be empty",
+            )
+        return content
+
     def save(
         self,
         patient_id: int,

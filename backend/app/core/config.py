@@ -24,6 +24,9 @@ class Settings:
     openai_model: str
     gemini_api_key: Optional[str]
     gemini_model: str
+    cloudflare_account_id: Optional[str]
+    cloudflare_api_token: Optional[str]
+    cloudflare_ai_model: str
     log_level: str
     rate_limit: str
     abdm_enabled: bool
@@ -42,6 +45,8 @@ class Settings:
     smtp_from_email: str
     smtp_from_name: str
     smtp_use_tls: bool
+    mail_provider: str
+    brevo_api_key: Optional[str]
     frontend_base_url: str
     password_reset_expiry_minutes: int
 
@@ -69,6 +74,11 @@ class Settings:
         self.openai_model = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
         self.gemini_api_key = os.getenv("GEMINI_API_KEY")
         self.gemini_model = os.getenv("GEMINI_MODEL", "gemini-1.5-flash")
+        self.cloudflare_account_id = os.getenv("CLOUDFLARE_ACCOUNT_ID")
+        self.cloudflare_api_token = os.getenv("CLOUDFLARE_API_TOKEN")
+        self.cloudflare_ai_model = os.getenv(
+            "CLOUDFLARE_AI_MODEL", "@cf/google/gemma-4-26b-a4b-it"
+        )
         self.log_level = os.getenv("LOG_LEVEL", "INFO")
         self.rate_limit = os.getenv("RATE_LIMIT", "120/minute")
         self.abdm_enabled = os.getenv("ABDM_ENABLED", "false").lower() in ("true", "1", "yes")
@@ -87,6 +97,8 @@ class Settings:
         self.smtp_from_email = os.getenv("SMTP_FROM_EMAIL", "teamvelorahealth@gmail.com")
         self.smtp_from_name = os.getenv("SMTP_FROM_NAME", "Velora Health")
         self.smtp_use_tls = os.getenv("SMTP_USE_TLS", "true").lower() in ("true", "1", "yes")
+        self.mail_provider = os.getenv("MAIL_PROVIDER", "smtp").lower()
+        self.brevo_api_key = os.getenv("BREVO_API_KEY")
         self.frontend_base_url = os.getenv(
             "FRONTEND_URL",
             os.getenv("FRONTEND_BASE_URL", "http://localhost:3000"),

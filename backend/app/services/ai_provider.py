@@ -182,6 +182,93 @@ class GeminiProvider(AIProvider):
             return json.loads(res.read().decode("utf-8"))
 
 
+class CloudflareWorkersAIProvider(AIProvider):
+    """Use Cloudflare's Workers AI free allocation through its HTTPS API."""
+
+    name = "cloudflare"
+
+    def __init__(self, account_id: str, api_token: str, model: str) -> None:
+        self.account_id = account_id
+        self.api_token = api_token
+        self.model = model
+
+    def generate(self, prompt: str) -> str:
+        # Keep prompts bounded so one unusually large record cannot consume the
+        # free daily inference allowance in a single request.
+        prompt = prompt[:24000]
+        body = json.dumps(
+            {
+                "messages": [
+                    {
+                        "role": "system",
+                        "content": (
+                            "You are Velora Health's educational wellness assistant. "
+                            "Use clear, compassionate language. Do not diagnose, prescribe, "
+                            "or claim certainty. Encourage a qualified clinician for decisions; "
+                            "identify urgent warning signs and emergency care when appropriate. "
+                            "Do not invent hospitals, clinicians, ratings, or availability."
+                        ),
+                    },
+                    {"role": "user", "content": prompt},
+                ],
+                "temperature": 0.2,
+                "max_tokens": 256,
+            }
+        ).encode("utf-8")
+        url = (
+            "https://api.cloudflare.com/client/v4/accounts/"
+            f"{self.account_id}/ai/run/{self.model}"
+        )
+        req = request.Request(
+            url,
+            data=body,
+            headers={
+                "Authorization": f"Bearer {self.api_token}",
+                "Content-Type": "application/json",
+            },
+            method="POST",
+        )
+        try:
+            with request.urlopen(req, timeout=45) as response:
+                payload = json.loads(response.read().decode("utf-8"))
+            content = payload.get("result", {}).get("response")
+            if payload.get("success") is False or not isinstance(content, str) or not content.strip():
+                raise AIProviderError(
+                    "Cloudflare AI returned an empty response. Please try again.",
+                    provider="cloudflare",
+                    status_code=502,
+                )
+            return content.strip()
+        except AIProviderError:
+            raise
+        except error.HTTPError as exc:
+            if exc.code == 429:
+                raise AIProviderError(
+                    "The free AI usage limit was reached. Please try again tomorrow.",
+                    provider="cloudflare",
+                    status_code=429,
+                ) from exc
+            if exc.code in (401, 403):
+                raise AIProviderError(
+                    "Cloudflare AI is not authorized. Check its account ID and API token.",
+                    provider="cloudflare",
+                    status_code=exc.code,
+                ) from exc
+            logger.warning("Cloudflare AI returned HTTP status %s", exc.code)
+            raise AIProviderError(
+                "Cloudflare AI is temporarily unavailable.",
+                provider="cloudflare",
+                status_code=503,
+            ) from exc
+        except Exception as exc:
+            logger.warning("Cloudflare AI request failed (%s)", type(exc).__name__)
+            raise AIProviderError(
+                "Cloudflare AI is temporarily unavailable.",
+                provider="cloudflare",
+                status_code=503,
+            ) from exc
+
+
 def get_ai_provider() -> AIProvider:
     provider = (settings.ai_provider or "auto").lower()
 
@@ -194,6 +281,19 @@ def get_ai_provider() -> AIProvider:
         if _is_valid_api_key(settings.openai_api_key):
             return OpenAIProvider(settings.openai_api_key.strip(), settings.openai_model)
         raise AIProviderError("OpenAI is selected, but OPENAI_API_KEY is missing or invalid. Set it in backend/.env and restart the API.", provider="none", status_code=503)
+
+    if provider == "cloudflare":
+        if settings.cloudflare_account_id and settings.cloudflare_api_token:
+            return CloudflareWorkersAIProvider(
+                settings.cloudflare_account_id.strip(),
+                settings.cloudflare_api_token.strip(),
+                settings.cloudflare_ai_model.strip(),
+            )
+        raise AIProviderError(
+            "Cloudflare Workers AI is selected, but its account ID or API token is missing.",
+            provider="none",
+            status_code=503,
+        )
 
     # Auto mode: Prefer OpenAI, then Gemini.
     if _is_valid_api_key(settings.openai_api_key):

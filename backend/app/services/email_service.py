@@ -1,8 +1,10 @@
 import logging
+import json
 import smtplib
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from typing import Dict
+from urllib import error, request
 
 from app.core.config import settings
 
@@ -28,7 +30,15 @@ def send_password_reset_email(to_email: str, reset_token: str) -> Dict[str, obje
     """
     reset_url = f"{settings.frontend_base_url}/reset-password?token={reset_token}"
 
-    if not is_smtp_configured():
+    if settings.mail_provider == "brevo" and not settings.brevo_api_key:
+        logger.warning("Password reset email is not configured: missing Brevo API key")
+        return {
+            "sent": False,
+            "configured": False,
+            "reason": "Email service not configured.",
+        }
+
+    if settings.mail_provider != "brevo" and not is_smtp_configured():
         logger.warning(
             "Email service not configured. Set SMTP_HOST, SMTP_PORT, SMTP_USERNAME, and SMTP_PASSWORD "
             "in backend/.env to enable live email delivery."
@@ -168,6 +178,39 @@ def send_password_reset_email(to_email: str, reset_token: str) -> Dict[str, obje
     </body>
     </html>
     """
+
+    if settings.mail_provider == "brevo":
+        payload = json.dumps(
+            {
+                "sender": {"name": settings.smtp_from_name, "email": settings.smtp_from_email},
+                "to": [{"email": to_email}],
+                "replyTo": {"email": SUPPORT_EMAIL},
+                "subject": "Reset your Velora Health password",
+                "textContent": plain_text,
+                "htmlContent": html_content,
+            }
+        ).encode("utf-8")
+        req = request.Request(
+            "https://api.brevo.com/v3/smtp/email",
+            data=payload,
+            headers={
+                "api-key": settings.brevo_api_key or "",
+                "Content-Type": "application/json",
+                "Accept": "application/json",
+            },
+            method="POST",
+        )
+        try:
+            with request.urlopen(req, timeout=15) as response:
+                if response.status not in (200, 201, 202):
+                    raise RuntimeError("Brevo rejected the email request")
+            logger.info("Password reset email accepted by Brevo")
+            return {"sent": True, "configured": True}
+        except error.HTTPError as exc:
+            logger.warning("Brevo rejected password reset email with status %s", exc.code)
+        except Exception as exc:
+            logger.warning("Brevo password reset email failed (%s)", type(exc).__name__)
+        return {"sent": False, "configured": True, "error": "Email delivery failed."}
 
     msg.attach(MIMEText(plain_text, "plain"))
     msg.attach(MIMEText(html_content, "html"))

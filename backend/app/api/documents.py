@@ -1,7 +1,7 @@
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile, status
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from sqlalchemy.orm import Session
 
 from app.auth.dependencies import get_current_user
@@ -182,6 +182,18 @@ def download_document(
     current_user: User = Depends(get_current_user),
 ):
     document = get_visible_document(db, current_user, document_id)
+    if document.file_content is not None:
+        from urllib.parse import quote
+
+        filename = (document.original_filename or "document").replace("\r", "").replace("\n", "").replace('"', "")
+        return Response(
+            content=document.file_content,
+            media_type=document.mime_type or "application/octet-stream",
+            headers={
+                "Content-Disposition": f"attachment; filename*=UTF-8''{quote(filename)}",
+                "X-Content-Type-Options": "nosniff",
+            },
+        )
     file_path = document_storage.upload_root.parent / document.storage_path
     
     if not file_path.exists():

@@ -595,20 +595,22 @@ def upload_trial_document(
         raise HTTPException(status_code=422, detail="Research site does not belong to this trial")
 
     from app.services.document_storage import document_storage
-    from app.services.report_text_extractor import extract_report_text, validate_extracted_text
+    from app.services.report_text_extractor import extract_report_bytes, validate_extracted_text
     file_type = document_storage.validate_file(file.filename or "", file.content_type or "")
     filename = document_storage.build_filename(file_type)
-    storage_path = None
+    file_content = None
     try:
-        storage_path, file_size = document_storage.save(f"trials/{trial_id}", filename, file.file)
-        extracted_text = extract_report_text(storage_path, file_type)
+        file_content = document_storage.read_upload(file.file)
+        file_size = len(file_content)
+        extracted_text = extract_report_bytes(file_content, file_type)
         text_ok = validate_extracted_text(extracted_text)
         record = TrialDocument(
             trial_id=trial_id,
             site_id=site_id,
             title=title.strip(),
             document_type=document_type,
-            file_path=storage_path,
+            file_path="database:trial_documents",
+            file_content=file_content,
             file_type=file_type,
             file_size=file_size,
             extracted_text=extracted_text if text_ok else None,
@@ -629,8 +631,6 @@ def upload_trial_document(
         return TrialDocumentResponse.model_validate(record)
     except Exception:
         db.rollback()
-        if storage_path:
-            document_storage.delete(storage_path)
         raise
 
 

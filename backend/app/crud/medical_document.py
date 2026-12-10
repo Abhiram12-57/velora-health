@@ -17,6 +17,7 @@ def create_medical_document(
     mime_type: str,
     file_size: int,
     storage_path: str,
+    file_content: bytes,
 ) -> MedicalDocument:
     db_document = MedicalDocument(
         patient_id=document.patient_id,
@@ -28,6 +29,7 @@ def create_medical_document(
         mime_type=mime_type,
         file_size=file_size,
         storage_path=storage_path,
+        file_content=file_content,
         document_category=document.document_category,
         uploaded_by=uploaded_by,
         description=document.description,

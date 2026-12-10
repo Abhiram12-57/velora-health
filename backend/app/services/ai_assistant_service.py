@@ -34,7 +34,7 @@ from app.services.medical_document_service import get_visible_document
 from app.services.medical_knowledge_service import query_document_locally, search_knowledge_base
 from app.services.medical_record_service import get_visible_medical_record
 from app.services.prescription_service import get_visible_prescription
-from app.services.report_text_extractor import extract_report_text, validate_extracted_text
+from app.services.report_text_extractor import extract_document_text, validate_extracted_text
 
 
 def _patient_name(patient: Patient) -> str:
@@ -326,7 +326,7 @@ def explain_document(
     document_id: int,
 ) -> AISummaryResponse:
     document = get_visible_document(db, current_user, document_id)
-    extracted_text = extract_report_text(document.storage_path, document.file_type)
+    extracted_text = extract_document_text(document)
 
     # Strict OCR Validation: halt if unreadable and no valid description
     if not validate_extracted_text(extracted_text):
@@ -536,7 +536,7 @@ def answer_document_question(
     question: str,
 ) -> AISummaryResponse:
     document = get_visible_document(db, current_user, document_id)
-    extracted_text = extract_report_text(document.storage_path, document.file_type)
+    extracted_text = extract_document_text(document)
 
     if not validate_extracted_text(extracted_text):
         if document.description and len(document.description.strip()) >= 5:

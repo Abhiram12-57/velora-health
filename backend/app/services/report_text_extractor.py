@@ -165,3 +165,60 @@ def extract_report_text(storage_path: str, file_type: str) -> str:
         return _extract_image_report_text(path)
 
     return ""
+
+
+def extract_report_bytes(content: bytes, file_type: str) -> str:
+    """Extract text from an uploaded report kept in Postgres instead of local disk."""
+    if not content:
+        return ""
+
+    if file_type in {"png", "jpg", "jpeg"}:
+        try:
+            with Image.open(io.BytesIO(content)) as image:
+                return _run_ocr_on_pil_image(image)
+        except Exception:
+            return ""
+
+    if file_type != "pdf":
+        return ""
+
+    page_texts = []
+    try:
+        import fitz
+
+        with fitz.open(stream=content, filetype="pdf") as doc:
+            for page_num, page in enumerate(doc):
+                text = page.get_text()
+                if text and len(text.strip()) > 30:
+                    page_texts.append(f"--- Page {page_num + 1} ---\n{text.strip()}")
+                else:
+                    try:
+                        pixmap = page.get_pixmap(dpi=300)
+                        with Image.open(io.BytesIO(pixmap.tobytes("png"))) as image:
+                            ocr_text = _run_ocr_on_pil_image(image)
+                        if ocr_text:
+                            page_texts.append(f"--- Page {page_num + 1} (OCR) ---\n{ocr_text.strip()}")
+                    except Exception:
+                        pass
+        if page_texts:
+            return "\n\n".join(page_texts)
+    except Exception:
+        pass
+
+    try:
+        from pypdf import PdfReader
+
+        for page_num, page in enumerate(PdfReader(io.BytesIO(content)).pages):
+            text = page.extract_text()
+            if text and len(text.strip()) > 10:
+                page_texts.append(f"--- Page {page_num + 1} ---\n{text.strip()}")
+    except Exception:
+        return ""
+    return "\n\n".join(page_texts)
+
+
+def extract_document_text(document) -> str:
+    content = getattr(document, "file_content", None)
+    if content:
+        return extract_report_bytes(content, document.file_type)
+    return extract_report_text(document.storage_path, document.file_type)

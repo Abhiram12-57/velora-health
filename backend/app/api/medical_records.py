@@ -266,7 +266,7 @@ def read_lab_results(
     from app.models.user import UserRole
     from app.crud.patient import get_patient_by_user
     from app.crud.medical_document import list_medical_documents
-    from app.services.report_text_extractor import extract_report_text
+    from app.services.report_text_extractor import extract_document_text
 
     target_pid = patient_id
     if current_user.role == UserRole.PATIENT:
@@ -281,7 +281,7 @@ def read_lab_results(
     observations = []
 
     for doc in docs:
-        text = extract_report_text(doc.storage_path, doc.file_type) or doc.description or ""
+        text = extract_document_text(doc) or doc.description or ""
         doc_date = doc.created_at.strftime("%Y-%m-%d")
 
         matches = re.finditer(

@@ -1,6 +1,6 @@
 from datetime import date, datetime
-from sqlalchemy import Boolean, Column, Date, DateTime, Float, ForeignKey, Integer, String, Text
-from sqlalchemy.orm import relationship
+from sqlalchemy import Boolean, Column, Date, DateTime, Float, ForeignKey, Integer, LargeBinary, String, Text
+from sqlalchemy.orm import deferred, relationship
 
 from app.db.database import Base
 
@@ -264,6 +264,7 @@ class TrialDocument(Base):
     title = Column(String(200), nullable=False)
     document_type = Column(String(100), nullable=False)
     file_path = Column(String(255), nullable=False)
+    file_content = deferred(Column(LargeBinary, nullable=True))
     file_type = Column(String(20), nullable=False, default="pdf")
     file_size = Column(Integer, nullable=False, default=0)
     extracted_text = Column(Text, nullable=True)

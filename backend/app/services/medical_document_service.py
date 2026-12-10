@@ -194,28 +194,20 @@ def upload_medical_document(
         file.content_type or "",
     )
     filename = document_storage.build_filename(file_type)
-    storage_path, file_size = document_storage.save(
-        document.patient_id,
-        filename,
-        file.file,
+    file_content = document_storage.read_upload(file.file)
+    return create_medical_document(
+        db,
+        document=document,
+        doctor_id=doctor_id,
+        uploaded_by=current_user.id,
+        filename=filename,
+        original_filename=file.filename or filename,
+        file_type=file_type,
+        mime_type=file.content_type or "",
+        file_size=len(file_content),
+        storage_path="database:medical_documents",
+        file_content=file_content,
     )
-
-    try:
-        return create_medical_document(
-            db,
-            document=document,
-            doctor_id=doctor_id,
-            uploaded_by=current_user.id,
-            filename=filename,
-            original_filename=file.filename or filename,
-            file_type=file_type,
-            mime_type=file.content_type or "",
-            file_size=file_size,
-            storage_path=storage_path,
-        )
-    except Exception:
-        document_storage.delete(storage_path)
-        raise
 
 
 def get_visible_document(
@@ -242,9 +234,7 @@ def delete_visible_document(
 ) -> None:
     document = get_visible_document(db, current_user, document_id)
     _ensure_can_delete_document(db, current_user, document)
-    storage_path = document.storage_path
     delete_medical_document(db, document)
-    document_storage.delete(storage_path)
 
 
 def update_visible_document(

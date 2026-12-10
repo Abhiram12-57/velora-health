@@ -3,8 +3,8 @@ from enum import Enum
 
 from sqlalchemy import Boolean, Column, DateTime
 from sqlalchemy import Enum as SQLAlchemyEnum
-from sqlalchemy import ForeignKey, Integer, String, Text
-from sqlalchemy.orm import relationship
+from sqlalchemy import ForeignKey, Integer, LargeBinary, String, Text
+from sqlalchemy.orm import deferred, relationship
 
 from app.db.database import Base
 
@@ -39,6 +39,7 @@ class MedicalDocument(Base):
     mime_type = Column(String(100), nullable=False)
     file_size = Column(Integer, nullable=False)
     storage_path = Column(String(500), nullable=False)
+    file_content = deferred(Column(LargeBinary, nullable=True))
     document_category = Column(
         SQLAlchemyEnum(DocumentCategory, name="document_category"),
         nullable=False,
