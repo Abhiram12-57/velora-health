@@ -23,7 +23,8 @@ function backendApiUrl(): string {
   if (!value) {
     throw new Error("Missing required environment variable: BACKEND_API_URL");
   }
-  return value.replace(/\/+$/, "");
+  const normalized = value.includes("://") ? value : `http://${value}`;
+  return new URL(normalized).origin;
 }
 
 export async function fetchAuthenticatedUser(accessToken: string): Promise<AuthUser | null> {
