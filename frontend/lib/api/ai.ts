@@ -46,6 +46,13 @@ interface RawBackendConversation {
   messages?: RawBackendMessage[];
 }
 
+function sanitizeLegacyProviderRecommendations(content: string): string {
+  const heading = /^#{2,3}\s*Top Recommended Hospital Centers\s*&\s*Renowned Specialists\s*$/im;
+  if (!heading.test(content)) return content;
+  const safePrefix = content.slice(0, content.search(heading)).trimEnd();
+  return `${safePrefix}\n\nProvider suggestions from this older response are hidden because Velora does not have a verified provider directory.`;
+}
+
 export async function getConversation(id: string): Promise<ConversationDetail | null> {
   try {
     const res = await apiClient.get<RawBackendConversation>(`/ai/conversations/${id}`);
@@ -57,7 +64,7 @@ export async function getConversation(id: string): Promise<ConversationDetail | 
       messages: (res.messages || []).map((m: RawBackendMessage) => ({
         id: String(m.id),
         role: m.role,
-        content: m.content,
+        content: m.role === "assistant" ? sanitizeLegacyProviderRecommendations(m.content) : m.content,
         provider: m.provider,
         model: m.model,
         source: m.source,

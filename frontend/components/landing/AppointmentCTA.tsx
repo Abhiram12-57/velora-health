@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Calendar, HeartPulse, Sparkles, ShieldCheck } from "lucide-react";
+import { ArrowRight, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export default function AppointmentCTA() {
@@ -14,27 +14,27 @@ export default function AppointmentCTA() {
           <div className="relative z-10 max-w-3xl space-y-6 text-center sm:text-left">
             <div className="inline-flex items-center gap-2 rounded-full bg-teal-500/20 border border-teal-500/40 px-3.5 py-1 text-xs font-semibold text-teal-300">
               <Sparkles className="h-3.5 w-3.5" />
-              <span>Ready for Modern Healthcare?</span>
+              <span>Explore the prototype</span>
             </div>
 
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-tight">
-              Start Your Intelligent Health Journey Today.
+              Explore Velora’s early prototype.
             </h2>
 
             <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl">
-              Create your account to organize your medical documents, consult with verified specialists, and receive instant AI clinical explanations.
+              Use fictional information while trying the prototype. AI responses are educational and may be wrong.
             </p>
 
             <div className="flex flex-wrap items-center justify-center sm:justify-start gap-4 pt-2">
               <Button asChild size="lg" className="bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold shadow-xl shadow-teal-500/25 h-12 px-6">
-                <Link href="/dashboard/appointments/book" className="flex items-center gap-2">
-                  <Calendar className="h-4 w-4" />
-                  <span>Book an Appointment</span>
+                <Link href="/register" className="flex items-center gap-2">
+                  <ArrowRight className="h-4 w-4" />
+                  <span>Create an account</span>
                 </Link>
               </Button>
 
               <Button asChild size="lg" variant="outline" className="border-slate-700 bg-slate-800/80 hover:bg-slate-700 text-white font-semibold h-12 px-6">
-                <Link href="/register">Create Free Account</Link>
+                <Link href="/login">Sign in</Link>
               </Button>
             </div>
           </div>

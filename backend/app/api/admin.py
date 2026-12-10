@@ -1,4 +1,5 @@
 from datetime import date
+import logging
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -17,10 +18,12 @@ from app.schemas.admin import (
     AdminDoctorResponse,
     AdminPatientResponse,
     AdminUserResponse,
+    DoctorVerificationUpdate,
     UserStatusUpdate,
 )
 
 router = APIRouter(prefix="/admin", tags=["Admin"])
+logger = logging.getLogger(__name__)
 
 
 def user_response(user: User) -> AdminUserResponse:
@@ -75,9 +78,40 @@ def update_user_status(
 def list_admin_doctors(db: Session = Depends(get_db), _: User = Depends(require_admin_user)):
     return [
         AdminDoctorResponse(**user_response(doctor.user).model_dump(), doctor_id=doctor.id,
-            specialization=doctor.specialization, hospital_name=doctor.hospital_name, weekly_schedule=doctor.weekly_schedule)
+            specialization=doctor.specialization, qualification=doctor.qualification,
+            medical_license_number=doctor.medical_license_number, hospital_name=doctor.hospital_name,
+            weekly_schedule=doctor.weekly_schedule)
         for doctor in db.query(Doctor).order_by(Doctor.created_at.desc()).all()
     ]
+
+
+@router.patch("/doctors/{doctor_id}/verification", response_model=AdminDoctorResponse)
+def update_doctor_verification(
+    doctor_id: int,
+    update: DoctorVerificationUpdate,
+    db: Session = Depends(get_db),
+    admin: User = Depends(require_admin_user),
+):
+    doctor = db.query(Doctor).filter(Doctor.id == doctor_id).first()
+    if doctor is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Doctor profile not found")
+
+    doctor.user.is_verified = update.is_verified
+    db.commit()
+    db.refresh(doctor.user)
+    logger.info(
+        "admin_doctor_credential_review_updated",
+        extra={"admin_user_id": admin.id, "doctor_user_id": doctor.user_id, "doctor_profile_id": doctor.id, "is_verified": update.is_verified},
+    )
+    return AdminDoctorResponse(
+        **user_response(doctor.user).model_dump(),
+        doctor_id=doctor.id,
+        specialization=doctor.specialization,
+        qualification=doctor.qualification,
+        medical_license_number=doctor.medical_license_number,
+        hospital_name=doctor.hospital_name,
+        weekly_schedule=doctor.weekly_schedule,
+    )
 
 
 @router.get("/patients", response_model=List[AdminPatientResponse])

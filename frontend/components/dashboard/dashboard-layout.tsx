@@ -13,24 +13,24 @@ import { hasRole } from "@/lib/auth/guards";
 
 const pageMeta: Record<string, { title: string; subtitle: string }> = {
   "/dashboard": {
-    title: "Health Operations Hub",
-    subtitle: "Real-time health monitoring, clinical records, and AI assistance.",
+    title: "Velora Health",
+    subtitle: "Your records, appointments, and health questions.",
   },
   "/dashboard/profile": {
-    title: "Profile & Account Settings",
-    subtitle: "Manage your medical clinical profile and account credentials.",
+    title: "My profile",
+    subtitle: "Manage your account and personal health details.",
   },
   "/dashboard/patient": {
     title: "Patient Dashboard",
     subtitle: "Overview of your active medical status, records, and appointments.",
   },
   "/dashboard/appointments": {
-    title: "Appointments & Consultations",
-    subtitle: "Schedule consultations and review appointment history.",
+    title: "Appointments",
+    subtitle: "Book and manage your visits.",
   },
   "/dashboard/medical-records": {
-    title: "Medical Records",
-    subtitle: "Access clinical histories, diagnoses, and lab documentation.",
+    title: "Health records",
+    subtitle: "Review and organize your saved reports.",
   },
   "/dashboard/medical-records/documents": {
     title: "Document Vault",
@@ -41,8 +41,8 @@ const pageMeta: Record<string, { title: string; subtitle: string }> = {
     subtitle: "Stay updated on lab results, appointments, and care alerts.",
   },
   "/dashboard/ai": {
-    title: "AI Health Assistant",
-    subtitle: "Context-aware AI insights, summary generation, and symptom checking.",
+    title: "Ask Velora",
+    subtitle: "Get health education to discuss with a qualified clinician.",
   },
   "/dashboard/patient/prescriptions": {
     title: "Prescriptions & Medications",

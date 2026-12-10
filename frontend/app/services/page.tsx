@@ -4,10 +4,7 @@ import VeloraAISection from "@/components/landing/VeloraAISection";
 import MedicalDocsSection from "@/components/landing/MedicalDocsSection";
 import HowItWorks from "@/components/landing/HowItWorks";
 import Features from "@/components/landing/Features";
-import DoctorsSection from "@/components/landing/DoctorsSection";
-import WhyVelora from "@/components/landing/WhyVelora";
 import Security from "@/components/landing/Security";
-import Testimonials from "@/components/landing/Testimonials";
 import AppointmentCTA from "@/components/landing/AppointmentCTA";
 import Footer from "@/components/landing/Footer";
 
@@ -17,6 +14,7 @@ export default function ServicesPage() {
       <Navbar />
       <main className="flex-1">
         <div className="border-b border-border bg-card/40 px-4 py-12 text-center sm:py-16">
+          <p className="mx-auto mb-5 max-w-3xl rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-left text-xs leading-5 text-foreground">Early prototype: use fictional data only. Velora is not for medical care or emergencies. AI is educational and has not been clinically validated. Clinician profiles require manual review.</p>
           <p className="text-xs font-semibold uppercase tracking-widest text-primary">Explore Velora</p>
           <h1 className="mx-auto mt-3 max-w-3xl text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">Tools to support your health journey</h1>
           <p className="mx-auto mt-3 max-w-2xl text-sm leading-6 text-muted-foreground">See how records, appointments, and educational AI tools fit together in one health workspace.</p>
@@ -26,10 +24,7 @@ export default function ServicesPage() {
         <MedicalDocsSection />
         <VeloraAISection />
         <Features />
-        <DoctorsSection />
-        <WhyVelora />
         <Security />
-        <Testimonials />
         <AppointmentCTA />
       </main>
       <Footer />

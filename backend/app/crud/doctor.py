@@ -1,6 +1,7 @@
 from sqlalchemy.orm import Session
 
 from app.models.doctor import Doctor
+from app.models.user import User
 from app.schemas.doctor import DoctorCreate, DoctorUpdate
 
 
@@ -56,7 +57,15 @@ def delete_doctor(db: Session, db_doctor: Doctor) -> None:
 
 
 def list_doctors(db: Session, skip: int = 0, limit: int = 100):
-    return db.query(Doctor).offset(skip).limit(limit).all()
+    return (
+        db.query(Doctor)
+        .join(User, Doctor.user_id == User.id)
+        .filter(User.is_active.is_(True), User.is_verified.is_(True))
+        .order_by(Doctor.created_at.desc())
+        .offset(skip)
+        .limit(limit)
+        .all()
+    )
 
 
 def search_doctors_by_specialization(
@@ -67,6 +76,8 @@ def search_doctors_by_specialization(
 ):
     return (
         db.query(Doctor)
+        .join(User, Doctor.user_id == User.id)
+        .filter(User.is_active.is_(True), User.is_verified.is_(True))
         .filter(Doctor.specialization.ilike(f"%{specialization}%"))
         .offset(skip)
         .limit(limit)

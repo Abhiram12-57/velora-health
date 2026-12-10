@@ -126,6 +126,9 @@ function readErrorMessage(payload: unknown, status: number): string {
     }
 
     if (typeof payload.detail === "string") {
+      if (status >= 500 && typeof payload.request_id === "string") {
+        return `${payload.detail} (reference: ${payload.request_id})`;
+      }
       return payload.detail;
     }
   }

@@ -14,8 +14,7 @@ export default function Navbar() {
   const navLinks = [
     { label: "Home", href: "/" },
     { label: "Services", href: "/services" },
-    { label: "Doctors", href: "/services#doctors" },
-    { label: "About", href: "/services#why-velora" },
+    { label: "About", href: "/services#about" },
   ];
 
   return (
@@ -48,7 +47,7 @@ export default function Navbar() {
           <Link href="/register" className="text-xs font-semibold text-muted-foreground hover:text-primary">Create account</Link>
 
           <Button asChild size="sm" className="bg-primary text-primary-foreground hover:bg-primary/90 text-xs font-semibold shadow-md shadow-primary/20">
-            <Link href="/dashboard/appointments/book">Book an Appointment</Link>
+            <Link href="/register">Get started</Link>
           </Button>
         </div>
 
@@ -91,7 +90,7 @@ export default function Navbar() {
                   <Link href="/register">Create account</Link>
                 </Button>
                 <Button asChild className="w-full bg-primary text-primary-foreground text-xs" onClick={() => setMobileOpen(false)}>
-                  <Link href="/dashboard/appointments/book">Book an Appointment</Link>
+                  <Link href="/register">Get started</Link>
                 </Button>
               </div>
             </SheetContent>

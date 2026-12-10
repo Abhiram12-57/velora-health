@@ -20,8 +20,14 @@ class AdminUserResponse(BaseModel):
 class AdminDoctorResponse(AdminUserResponse):
     doctor_id: int
     specialization: str
+    qualification: str
+    medical_license_number: str
     hospital_name: Optional[str] = None
     weekly_schedule: List[Dict[str, str]]
+
+
+class DoctorVerificationUpdate(BaseModel):
+    is_verified: bool
 
 
 class AdminPatientResponse(AdminUserResponse):

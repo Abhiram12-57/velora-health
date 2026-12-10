@@ -14,6 +14,11 @@ export interface AdminUser {
   status: "active" | "disabled" | "pending";
   createdAt: string;
   verified?: boolean;
+  doctorId?: number;
+  specialization?: string;
+  qualification?: string;
+  medicalLicenseNumber?: string;
+  hospitalName?: string | null;
 }
 
 export interface AnalyticsSummary {

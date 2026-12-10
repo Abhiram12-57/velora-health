@@ -37,7 +37,7 @@ export default function MedicalRecordsPage() {
   const hasError = Boolean(recordsError || diagnosesError || medicationsError || labResultsError);
 
   return (
-    <DashboardShell title="Medical Records" subtitle="Reusable medical records foundation for patients and doctors.">
+    <DashboardShell title="Health records" subtitle="Review records, lab results, diagnoses, and medications saved to your account.">
       <MedicalRecordFilters value={filters} onChange={setFilters} />
       {hasError ? (
         <EmptyState title="Unable to load medical records" description={recordsError ?? diagnosesError ?? medicationsError ?? labResultsError ?? "An error occurred."} />

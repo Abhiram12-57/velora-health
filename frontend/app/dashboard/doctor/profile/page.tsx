@@ -9,7 +9,7 @@ export default function DoctorProfilePage() {
   const { data, loading, error } = useDoctorProfile();
 
   return (
-    <DashboardShell title="Doctor Profile" subtitle="Reusable profile foundation for doctor details.">
+    <DashboardShell title="Professional profile" subtitle="Review your clinician account details.">
       {loading ? (
         <div className="rounded-xl border border-border/70 bg-muted/30 p-6 text-sm text-muted-foreground" role="status">
           Loading doctor profile…

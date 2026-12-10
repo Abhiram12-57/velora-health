@@ -160,7 +160,13 @@ def generate_available_slots(
     if doctor is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Doctor profile not found",
+            detail="No approved clinician profile is available for this schedule",
+        )
+
+    if not doctor.user.is_active or not doctor.user.is_verified:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="No approved clinician profile is available for this schedule",
         )
 
     schedule_item = _doctor_schedule_for_date(doctor, appointment_date)
@@ -223,7 +229,13 @@ def book_appointment(
     if doctor is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Doctor profile not found",
+            detail="No approved clinician profile is available for booking",
+        )
+
+    if not doctor.user.is_active or not doctor.user.is_verified:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="No approved clinician profile is available for booking",
         )
 
     _ensure_future_slot(appointment.appointment_date, appointment.appointment_start)
@@ -248,15 +260,15 @@ def book_appointment(
     create_notification(
         db,
         patient.user_id,
-        "Appointment booked",
-        f"Your appointment is scheduled for {scheduled_for}.",
+        "Appointment request received",
+        f"Your request for {scheduled_for} is pending clinician confirmation.",
         NotificationType.REMINDER,
     )
     create_notification(
         db,
         doctor.user_id,
-        "New appointment booked",
-        f"A patient booked an appointment for {scheduled_for}.",
+        "Appointment request needs review",
+        f"A patient requested an appointment for {scheduled_for}.",
         NotificationType.ALERT,
         NotificationPriority.HIGH,
     )

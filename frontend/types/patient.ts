@@ -4,6 +4,7 @@ export interface Patient {
   email: string;
   phone?: string;
   dateOfBirth?: string;
+  gender?: string;
   bloodType?: string;
   allergies?: string[];
   emergencyContact?: string;

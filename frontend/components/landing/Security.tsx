@@ -1,25 +1,20 @@
-import { Database, KeyRound, Lock, ShieldCheck, UserCheck } from "lucide-react";
+import { AlertTriangle, KeyRound, UserCheck } from "lucide-react";
 
 const securityItems = [
   {
     icon: KeyRound,
-    title: "Bcrypt & JWT Security",
-    description: "Industry-standard cryptographic hashing for passwords and rotating token material for session integrity.",
+    title: "Account access",
+    description: "The application includes login and role-based workflows. These have not undergone an independent security review.",
   },
   {
-    icon: Lock,
-    title: "Row-Level Patient Scoping",
-    description: "Strict database authorization filters ensuring users can strictly access only their authorized clinical data.",
-  },
-  {
-    icon: Database,
-    title: "Isolated Local & Object Storage",
-    description: "Encrypted disk and cloud storage boundaries preventing unauthorized document leaks.",
+    icon: AlertTriangle,
+    title: "Prototype data",
+    description: "Do not upload real medical records, passwords you use elsewhere, or other sensitive personal information.",
   },
   {
     icon: UserCheck,
-    title: "Role-Based Access Control",
-    description: "Explicit separation of scopes for Patient, Doctor, and System Administrator interfaces.",
+    title: "Role-based screens",
+    description: "Patient, clinician, and administrator screens are available for development review; access controls need formal security testing.",
   },
 ];
 
@@ -27,13 +22,13 @@ export default function Security() {
   return (
     <section id="security" className="py-20 sm:py-28 bg-card/40 border-y border-border/70 relative">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-2xl mx-auto space-y-3 mb-16">
-          <span className="text-xs font-bold uppercase tracking-wider text-primary">Enterprise Security</span>
+        <div id="about" className="text-center max-w-2xl mx-auto space-y-3 mb-16">
+          <span className="text-xs font-bold uppercase tracking-wider text-primary">Current limitations</span>
           <h2 className="text-3xl sm:text-4xl font-extrabold text-foreground tracking-tight">
-            Security & Privacy at the Foundation
+            Before using Velora
           </h2>
           <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-            Medical information demands zero-compromise protection. Velora Health implements defense-in-depth across every API route and database query.
+            Velora is an early prototype. It has not completed clinical, privacy, regulatory, or independent security review and is not ready for real patient data.
           </p>
         </div>
 

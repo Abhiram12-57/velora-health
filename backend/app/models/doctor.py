@@ -34,3 +34,7 @@ class Doctor(Base):
     medical_records = relationship("MedicalRecord", back_populates="doctor")
     prescriptions = relationship("Prescription", back_populates="doctor")
     documents = relationship("MedicalDocument", back_populates="doctor")
+
+    @property
+    def display_name(self) -> str:
+        return self.user.full_name if self.user else f"Doctor {self.id}"

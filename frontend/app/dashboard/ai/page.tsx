@@ -52,6 +52,7 @@ export default function AIDashboardPage() {
   const [isRenaming, setIsRenaming] = useState(false);
   const [editTitle, setEditTitle] = useState("");
   const [activeContextTab, setActiveContextTab] = useState<"prompts" | "emergency" | "hospitals">("prompts");
+  const [receivedResponse, setReceivedResponse] = useState(false);
 
   // Load conversation messages when activeConvId changes
   useEffect(() => {
@@ -150,6 +151,7 @@ export default function AIDashboardPage() {
 
     if (assistantMsg) {
       setMessages((prev) => [...prev, assistantMsg]);
+      setReceivedResponse(true);
       void refresh();
     }
   };
@@ -179,11 +181,11 @@ export default function AIDashboardPage() {
             </Badge>
           </div>
           <p className="text-xs text-muted-foreground">
-            Ask health questions with OpenAI. You choose whether saved records are included.
+            Ask a health education question. Saved records are excluded unless you opt in.
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <AIStatusBadge status={chatLoading ? "loading" : chatError ? "error" : "ready"} />
+          <AIStatusBadge status={chatLoading ? "checking" : chatError ? "error" : receivedResponse ? "response received" : "not tested"} />
           <Button
             onClick={handleNewChat}
             size="sm"
@@ -200,7 +202,7 @@ export default function AIDashboardPage() {
         <div className="flex items-center gap-2">
           <ShieldAlert className="h-4 w-4 text-primary shrink-0" />
           <p>
-            <strong>Clinical Safety Notice:</strong> AI-generated health information is educational and grounded in medical standards. It does not replace professional clinical evaluation or emergency care.
+            <strong>Health information:</strong> AI can make mistakes. Use answers as a starting point and check medical decisions with a qualified clinician.
           </p>
         </div>
       </div>
@@ -379,7 +381,7 @@ export default function AIDashboardPage() {
           {/* Chat Input */}
           <div className="p-3 border-t border-border/70 bg-card/50">
             <div className="mb-2 flex flex-col gap-1.5 text-[11px] text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-              <p>Your message and earlier chat turns are sent to OpenAI. Saved health records stay out unless you opt in.</p>
+              <p>Your message and recent chat turns go to the configured AI provider. Saved health records stay out unless you opt in.</p>
               <label className="inline-flex shrink-0 items-center gap-2 font-medium text-foreground">
                 <input
                   type="checkbox"

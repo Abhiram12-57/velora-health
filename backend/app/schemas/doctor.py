@@ -161,6 +161,7 @@ class DoctorResponse(DoctorBase):
 
     id: int
     user_id: int
+    display_name: str
     specialization: str
     qualification: str
     years_of_experience: int

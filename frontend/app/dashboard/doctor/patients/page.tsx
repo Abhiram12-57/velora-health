@@ -9,7 +9,7 @@ export default function DoctorPatientsPage() {
   const { data, loading, error } = useAssignedPatients();
 
   return (
-    <DashboardShell title="Patients" subtitle="Reusable assigned-patient foundation.">
+    <DashboardShell title="My patients" subtitle="Patients assigned to your care team.">
       {loading ? (
         <div className="rounded-xl border border-border/70 bg-muted/30 p-6 text-sm text-muted-foreground" role="status">
           Loading assigned patients…

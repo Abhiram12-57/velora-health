@@ -60,7 +60,7 @@ export async function proxyBackendRequest(
       method: request.method,
     });
 
-    console.log(`[BFF Proxy] ${request.method} ${new URL(request.url).pathname} -> ${backendUrl.toString()} (${response.status})`);
+    console.log(`[BFF Proxy] ${request.method} ${new URL(request.url).pathname} ${response.status}`);
 
     const responseHeaders = new Headers(response.headers);
     responseHeaders.delete("content-length");
@@ -90,8 +90,7 @@ export async function proxyBackendRequest(
 
     return new NextResponse(text, { status: response.status, headers: responseHeaders });
   } catch (err) {
-    const errorMsg = err instanceof Error ? err.message : "Backend connection error";
-    console.error(`[BFF Proxy Error] ${request.method} ${new URL(request.url).pathname} -> ${backendUrl.toString()} failed: ${errorMsg}`);
-    return NextResponse.json({ code: "BACKEND_UNAVAILABLE", message: `Failed to connect to backend: ${errorMsg}` }, { status: 502 });
+    console.error(`[BFF Proxy Error] ${request.method} ${new URL(request.url).pathname} (${err instanceof Error ? err.name : "UnknownError"})`);
+    return NextResponse.json({ code: "BACKEND_UNAVAILABLE", message: "Unable to reach the health service. Please try again shortly." }, { status: 502 });
   }
 }

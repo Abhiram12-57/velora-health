@@ -2,6 +2,10 @@
 
 This document is deployment guidance, not a substitute for a security or compliance review.
 
+## Credential rotation required
+
+A previously published Git revision contained a non-empty SMTP password in the backend example configuration. Treat that credential as compromised: revoke it with the mail provider, issue a replacement, and store the replacement only in the local untracked `backend/.env` or a deployment secret manager. The current example intentionally leaves `SMTP_PASSWORD` blank. Removing a value from the latest file does not remove it from Git history; coordinate a history rewrite with the repository owner after revoking the credential.
+
 ## Required production controls
 
 - Terminate and enforce HTTPS at the edge; redirect HTTP to HTTPS.

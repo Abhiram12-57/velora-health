@@ -23,6 +23,7 @@ function mapPatient(res: BackendPatientResponse): Patient {
     email: "",
     phone: res.phone,
     dateOfBirth: String(res.date_of_birth),
+    gender: res.gender,
     bloodType: res.blood_group,
     allergies: res.allergies ? res.allergies.split(",").map((s) => s.trim()) : [],
     emergencyContact: res.emergency_contact_name ?? undefined,

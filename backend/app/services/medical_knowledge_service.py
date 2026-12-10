@@ -6,10 +6,8 @@ from typing import Dict, List, Optional
 
 DATA_DIR = Path(__file__).resolve().parents[2] / "data"
 KNOWLEDGE_FILE = DATA_DIR / "medical_knowledge.json"
-HOSPITAL_FILE = DATA_DIR / "hospital_directory.json"
 
 _KNOWLEDGE_CACHE: Optional[List[Dict]] = None
-_HOSPITAL_CACHE: Optional[List[Dict]] = None
 
 
 def load_knowledge_base() -> List[Dict]:
@@ -21,17 +19,6 @@ def load_knowledge_base() -> List[Dict]:
         else:
             _KNOWLEDGE_CACHE = []
     return _KNOWLEDGE_CACHE
-
-
-def load_hospital_directory() -> List[Dict]:
-    global _HOSPITAL_CACHE
-    if _HOSPITAL_CACHE is None:
-        if HOSPITAL_FILE.exists():
-            with open(HOSPITAL_FILE, "r", encoding="utf-8") as f:
-                _HOSPITAL_CACHE = json.load(f)
-        else:
-            _HOSPITAL_CACHE = []
-    return _HOSPITAL_CACHE
 
 
 def normalize_text(text: str) -> str:
@@ -48,42 +35,6 @@ def _fuzzy_match_score(word1: str, word2: str) -> float:
     if word1 == word2:
         return 1.0
     return difflib.SequenceMatcher(None, word1, word2).ratio()
-
-
-def get_matching_hospitals(user_query: str, max_results: int = 3) -> List[Dict]:
-    """Finds top hospital centers matching a medical query, symptom, or specialty."""
-    hospitals = load_hospital_directory()
-    norm_query = normalize_text(user_query)
-
-    if not norm_query or not hospitals:
-        return hospitals[:max_results]
-
-    scored = []
-    for hosp in hospitals:
-        score = 0
-        hosp_name_norm = normalize_text(hosp.get("name", ""))
-        if hosp_name_norm in norm_query:
-            score += 30
-
-        for spec in hosp.get("specialties_covered", []):
-            spec_norm = normalize_text(spec)
-            if spec_norm and spec_norm in norm_query:
-                score += 15
-            elif any(w in spec_norm for w in norm_query.split() if len(w) >= 3):
-                score += 8
-
-        for fam in hosp.get("famous_for", []):
-            fam_norm = normalize_text(fam)
-            if any(w in fam_norm for w in norm_query.split() if len(w) >= 4):
-                score += 10
-
-        scored.append((score, hosp))
-
-    scored.sort(key=lambda x: x[0], reverse=True)
-    results = [h for s, h in scored if s > 0]
-    if not results:
-        results = hospitals[:max_results]
-    return results[:max_results]
 
 
 def search_knowledge_base(user_query: str) -> Optional[Dict]:
@@ -176,31 +127,6 @@ def format_knowledge_entry(entry: Dict, user_query: str = "") -> Dict:
         lines.append("### Questions to Discuss With Your Doctor")
         lines.extend([f"• {q}" for q in questions])
         lines.append("")
-
-    # Attach verified Top Hospital Centers & Specialists (Apollo, AIG, Star, Yashoda)
-    matching_hospitals = get_matching_hospitals(user_query or topic, max_results=3)
-    if matching_hospitals:
-        lines.append("### Top Recommended Hospital Centers & Renowned Specialists")
-        for hosp in matching_hospitals:
-            name = hosp.get("name")
-            rating = hosp.get("rating")
-            location = hosp.get("location")
-            famous = ", ".join(hosp.get("famous_for", [])[:3])
-            lines.append(f"**[Hospital Center] {name}** (Rating: {rating})")
-            lines.append(f"• **Location:** {location}")
-            lines.append(f"• **Specialty Center:** {famous}")
-            
-            specialists = hosp.get("renowned_specialists", [])
-            if specialists:
-                lines.append("• **Key Specialists & Surgeons:**")
-                for doc in specialists[:2]:
-                    doc_name = doc.get("name")
-                    doc_desig = doc.get("designation")
-                    doc_exp = doc.get("experience")
-                    doc_spec = doc.get("specialty")
-                    lines.append(f"  - **{doc_name}** — {doc_desig} ({doc_exp}) | *Focus: {doc_spec}*")
-            lines.append("")
-
 
     text = "\n".join(lines)
     disclaimer = (

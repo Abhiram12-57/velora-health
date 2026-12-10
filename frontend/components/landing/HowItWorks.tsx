@@ -10,20 +10,20 @@ const steps = [
   {
     step: "02",
     icon: FileText,
-    title: "OCR & Text Validation",
-    description: "Our cross-platform engine extracts raw text and validates clinical numeric precision and units.",
+    title: "Review extracted text",
+    description: "Text extraction may be available for supported files. Check every value against the original document.",
   },
   {
     step: "03",
     icon: Brain,
-    title: "AI Analysis & Summaries",
-    description: "Grounded LLM intelligence generates structured summaries and answers questions about your reports.",
+    title: "Ask an educational question",
+    description: "AI responses can be incomplete or incorrect. Do not use them to make treatment decisions.",
   },
   {
     step: "04",
     icon: Calendar,
-    title: "Doctor Consultations",
-    description: "Book specialist consultations with zero double-booking and maintain ongoing care continuity.",
+    title: "Request an appointment",
+    description: "Requests are subject to clinician review and are not confirmed until accepted.",
   },
 ];
 
@@ -37,7 +37,7 @@ export default function HowItWorks() {
             How Velora Health Operates
           </h2>
           <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-            Four streamlined steps connecting patients, automated document extraction, and verified healthcare providers.
+            A prototype workflow for personal record organization and educational support.
           </p>
         </div>
 

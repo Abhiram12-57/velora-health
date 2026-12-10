@@ -73,6 +73,7 @@ class OpenAIProvider(AIProvider):
                     {"role": "user", "content": prompt},
                 ],
                 "temperature": 0.2,
+                "max_tokens": 700,
             }
         ).encode("utf-8")
 
@@ -85,7 +86,16 @@ class OpenAIProvider(AIProvider):
                     "Content-Type": "application/json",
                 },
             )
-            return response["choices"][0]["message"]["content"]
+            content = response.get("choices", [{}])[0].get("message", {}).get("content")
+            if not isinstance(content, str) or not content.strip():
+                raise AIProviderError(
+                    "The AI provider returned an empty response. Please try again.",
+                    provider="openai",
+                    status_code=502,
+                )
+            return content.strip()
+        except AIProviderError:
+            raise
         except error.HTTPError as e:
             if e.code in (401, 403):
                 logger.warning("OpenAI authentication failed with status %s", e.code)
@@ -96,7 +106,7 @@ class OpenAIProvider(AIProvider):
             logger.warning("OpenAI API HTTPError %s", e.code)
             raise AIProviderError(f"OpenAI service returned error code {e.code}.", provider="openai", status_code=e.code) from e
         except Exception as e:
-            logger.warning("OpenAI request failed: %s", str(e))
+            logger.warning("OpenAI request failed (%s)", type(e).__name__)
             raise AIProviderError("OpenAI service connection failed.", provider="openai", status_code=503) from e
 
     @staticmethod
@@ -141,7 +151,16 @@ class GeminiProvider(AIProvider):
         )
         try:
             response = self._post_json(url, body, {"Content-Type": "application/json"})
-            return response["candidates"][0]["content"]["parts"][0]["text"]
+            content = response.get("candidates", [{}])[0].get("content", {}).get("parts", [{}])[0].get("text")
+            if not isinstance(content, str) or not content.strip():
+                raise AIProviderError(
+                    "The AI provider returned an empty response. Please try again.",
+                    provider="gemini",
+                    status_code=502,
+                )
+            return content.strip()
+        except AIProviderError:
+            raise
         except error.HTTPError as e:
             if e.code in (400, 401, 403):
                 logger.warning("Gemini authentication failed with status %s", e.code)
@@ -152,7 +171,8 @@ class GeminiProvider(AIProvider):
             logger.warning("Gemini API HTTPError %s", e.code)
             raise AIProviderError(f"Gemini service returned error code {e.code}.", provider="gemini", status_code=e.code) from e
         except Exception as e:
-            logger.warning("Gemini request failed: %s", str(e))
+            # Gemini's API key is part of the request URL; never log exception text.
+            logger.warning("Gemini request failed (%s)", type(e).__name__)
             raise AIProviderError("Gemini service connection failed.", provider="gemini", status_code=503) from e
 
     @staticmethod

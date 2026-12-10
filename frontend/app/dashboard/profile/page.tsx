@@ -1,22 +1,22 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/hooks/useAuth";
 import { usePatientProfile } from "@/hooks/usePatientProfile";
 import { createPatientProfile, updatePatientProfile } from "@/lib/api/patient";
-import { EmergencyPassCard } from "@/components/patient/EmergencyPassCard";
-import { Activity, AlertCircle, CheckCircle2, Edit3, HeartPulse, Plus, ShieldCheck, Sparkles, User, UserCheck, UserCircle2, X } from "lucide-react";
+import { AlertCircle, CheckCircle2, Edit3, HeartPulse, Plus, X } from "lucide-react";
 
 const BLOOD_GROUPS = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
-const GENDERS = ["Male", "Female", "Non-Binary", "Prefer Not To Say"];
+const GENDERS = ["Female", "Male", "Non-Binary", "Prefer not to say"];
 
 export default function ProfilePage() {
   const { user } = useAuth();
+  const router = useRouter();
   const { data: patientProfile, loading, reload } = usePatientProfile();
 
   const [isEditing, setIsEditing] = useState(false);
@@ -25,18 +25,21 @@ export default function ProfilePage() {
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [phone, setPhone] = useState("");
-  const [dob, setDob] = useState("1995-01-01");
-  const [gender, setGender] = useState("Male");
-  const [bloodGroup, setBloodGroup] = useState("O+");
+  const [dob, setDob] = useState("");
+  const [gender, setGender] = useState("");
+  const [bloodGroup, setBloodGroup] = useState("");
   const [emergencyContact, setEmergencyContact] = useState("");
   const [allergyInput, setAllergyInput] = useState("");
   const [allergiesList, setAllergiesList] = useState<string[]>([]);
-  const [conditionInput, setConditionInput] = useState("");
-  const [conditionsList, setConditionsList] = useState<string[]>([]);
 
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [saveSuccess, setSaveSuccess] = useState(false);
+
+  useEffect(() => {
+    if (user?.role === "DOCTOR") router.replace("/dashboard/doctor/profile");
+    if (user?.role === "ADMIN") router.replace("/dashboard/settings");
+  }, [router, user]);
 
   useEffect(() => {
     if (patientProfile) {
@@ -44,8 +47,9 @@ export default function ProfilePage() {
       setFirstName(parts[0] || "");
       setLastName(parts.slice(1).join(" ") || "");
       setPhone(patientProfile.phone || "");
-      setDob(patientProfile.dateOfBirth ? String(patientProfile.dateOfBirth).slice(0, 10) : "1995-01-01");
-      setBloodGroup(patientProfile.bloodType || "O+");
+      setDob(patientProfile.dateOfBirth ? String(patientProfile.dateOfBirth).slice(0, 10) : "");
+      setGender(patientProfile.gender || "");
+      setBloodGroup(patientProfile.bloodType || "");
       setEmergencyContact(patientProfile.emergencyContact || "");
       setAllergiesList(patientProfile.allergies || []);
     } else if (user) {
@@ -67,18 +71,6 @@ export default function ProfilePage() {
     setAllergiesList(allergiesList.filter((_, i) => i !== index));
   }
 
-  function handleAddCondition() {
-    const val = conditionInput.trim();
-    if (val && !conditionsList.includes(val)) {
-      setConditionsList([...conditionsList, val]);
-      setConditionInput("");
-    }
-  }
-
-  function handleRemoveCondition(index: number) {
-    setConditionsList(conditionsList.filter((_, i) => i !== index));
-  }
-
   async function handleSaveProfile(e: React.FormEvent) {
     e.preventDefault();
     setSaving(true);
@@ -86,8 +78,8 @@ export default function ProfilePage() {
     setSaveSuccess(false);
 
     const payload = {
-      first_name: firstName.trim() || user?.full_name?.split(" ")[0] || "User",
-      last_name: lastName.trim() || user?.full_name?.split(" ").slice(1).join(" ") || "Patient",
+      first_name: firstName.trim(),
+      last_name: lastName.trim(),
       date_of_birth: dob,
       gender,
       blood_group: bloodGroup,
@@ -110,6 +102,10 @@ export default function ProfilePage() {
     } finally {
       setSaving(false);
     }
+  }
+
+  if (user && user.role !== "PATIENT") {
+    return <div className="p-6 text-sm text-muted-foreground" role="status">Opening your account profile…</div>;
   }
 
   return (
@@ -183,11 +179,10 @@ export default function ProfilePage() {
                   <p className="text-xs text-muted-foreground truncate">{user?.email}</p>
                   <div className="mt-1.5 flex items-center gap-1.5">
                     <span className="inline-flex items-center gap-1 rounded-md bg-primary/10 px-2 py-0.5 text-[10px] font-bold text-primary border border-primary/20 uppercase tracking-wider">
-                      {user?.role || "PATIENT"}
+                      {user?.role || "—"}
                     </span>
-                    <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
-                      <CheckCircle2 className="h-3 w-3" />
-                      Verified
+                    <span className="inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground">
+                      {user?.is_verified ? "Account verified" : "Account not verified"}
                     </span>
                   </div>
                 </div>
@@ -214,14 +209,14 @@ export default function ProfilePage() {
             </CardContent>
           </Card>
 
-          {/* Quick Emergency ID Card */}
+          {/* Emergency information is for the account holder; it is not a responder service. */}
           <div className="rounded-3xl border border-primary/20 bg-gradient-to-br from-primary/5 to-teal-500/10 p-5 space-y-3 shadow-sm">
             <div className="flex items-center gap-2 text-primary font-bold text-xs uppercase tracking-wider">
-              <ShieldCheck className="h-4 w-4" />
-              <span>Digital Health ID</span>
+              <HeartPulse className="h-4 w-4" />
+              <span>Emergency details</span>
             </div>
             <p className="text-[11px] text-muted-foreground leading-relaxed">
-              Your emergency profile is accessible to verified Velora Health clinicians during scheduled appointments and urgent care triage.
+              Keep your contact details current. Velora does not send this profile to emergency responders; contact local emergency services directly when needed.
             </p>
           </div>
         </div>
@@ -301,10 +296,12 @@ export default function ProfilePage() {
                       <Label htmlFor="gender" className="text-xs font-semibold">Gender</Label>
                       <select
                         id="gender"
+                        required
                         value={gender}
                         onChange={(e) => setGender(e.target.value)}
                         className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-primary h-9"
                       >
+                        <option value="" disabled>Select gender</option>
                         {GENDERS.map((g) => (
                           <option key={g} value={g}>
                             {g}
@@ -317,10 +314,12 @@ export default function ProfilePage() {
                       <Label htmlFor="bloodGroup" className="text-xs font-semibold">Blood Group</Label>
                       <select
                         id="bloodGroup"
+                        required
                         value={bloodGroup}
                         onChange={(e) => setBloodGroup(e.target.value)}
                         className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-primary h-9"
                       >
+                        <option value="" disabled>Select blood group</option>
                         {BLOOD_GROUPS.map((bg) => (
                           <option key={bg} value={bg}>
                             {bg}
@@ -416,7 +415,7 @@ export default function ProfilePage() {
                     </div>
                     <div className="rounded-2xl border border-border bg-card/60 p-3.5 space-y-1">
                       <span className="text-muted-foreground font-medium">Blood Group</span>
-                      <p className="font-bold text-foreground text-sm">{patientProfile?.bloodType || "O+"}</p>
+                      <p className="font-bold text-foreground text-sm">{patientProfile?.bloodType || "Not recorded"}</p>
                     </div>
                   </div>
 
@@ -450,7 +449,7 @@ export default function ProfilePage() {
                         ))}
                       </div>
                     ) : (
-                      <p className="font-semibold text-foreground">None reported</p>
+                      <p className="font-semibold text-foreground">No allergy information listed</p>
                     )}
                   </div>
 
@@ -470,8 +469,6 @@ export default function ProfilePage() {
         </div>
       </div>
 
-      {/* Digital Emergency Medical ID Card Pass */}
-      <EmergencyPassCard />
     </div>
   );
 }

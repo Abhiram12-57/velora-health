@@ -1,71 +1,31 @@
-import { Activity, Bot, Calendar, FileText, Lock, Pill, Search, ShieldCheck, UserCheck } from "lucide-react";
+import { Bot, CalendarDays, FileText } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 
 const features = [
-  {
-    icon: FileText,
-    title: "Encrypted Document Vault",
-    description: "Store laboratory tests, imaging scans, and prescriptions with automated metadata management.",
-  },
-  {
-    icon: Bot,
-    title: "AI Diagnostic Explanations",
-    description: "Transform complex medical abbreviations and reference intervals into accessible, patient-friendly insights.",
-  },
-  {
-    icon: Calendar,
-    title: "Doctor Availability & Booking",
-    description: "Real-time calendar slot querying with database locking to prevent double-booking conflicts.",
-  },
-  {
-    icon: Activity,
-    title: "Interactive Health Timeline",
-    description: "Chronological overview of past doctor visits, recorded clinical diagnoses, and medical reports.",
-  },
-  {
-    icon: Pill,
-    title: "Prescription Management",
-    description: "Review exact dosages, frequencies, duration days, and doctor notes in one unified view.",
-  },
-  {
-    icon: Lock,
-    title: "Zero-Trust Data Protection",
-    description: "Single-use refresh token rotation, bcrypt password hashing, and row-level access control.",
-  },
+  { icon: FileText, title: "Organize records", description: "Upload supported documents and review what is saved in your account. Verify extracted details against the original file." },
+  { icon: Bot, title: "Ask educational questions", description: "Use the configured AI provider for general explanations. AI can be inaccurate and is not clinically validated." },
+  { icon: CalendarDays, title: "Explore appointment requests", description: "Submit a request against an available schedule. It remains pending until a clinician reviews and accepts it." },
 ];
 
 export default function Features() {
   return (
-    <section id="features" className="py-20 sm:py-28 relative">
+    <section id="features" className="py-16 sm:py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-2xl mx-auto space-y-3 mb-16">
-          <span className="text-xs font-bold uppercase tracking-wider text-primary">Key Capabilities</span>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-foreground tracking-tight">
-            Engineered for Modern Healthcare Reliability
-          </h2>
-          <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-            Every feature in Velora Health is designed with clinical security, patient clarity, and doctor efficiency in mind.
-          </p>
+        <div className="mx-auto mb-10 max-w-2xl space-y-3 text-center">
+          <span className="text-xs font-bold uppercase tracking-wider text-primary">What you can explore</span>
+          <h2 className="text-3xl font-bold tracking-tight text-foreground">Three core workflows</h2>
+          <p className="text-sm leading-relaxed text-muted-foreground">These features are under development and have not been approved for clinical use.</p>
         </div>
-
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {features.map((feature) => {
-            const Icon = feature.icon;
-            return (
-              <Card
-                key={feature.title}
-                className="border-border bg-card/80 backdrop-blur-sm shadow-sm hover:shadow-xl hover:border-primary/40 transition-all duration-300 rounded-3xl"
-              >
-                <CardContent className="p-6 sm:p-7 space-y-4">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-                    <Icon className="h-6 w-6" />
-                  </div>
-                  <h3 className="text-base font-bold text-foreground">{feature.title}</h3>
-                  <p className="text-xs leading-relaxed text-muted-foreground">{feature.description}</p>
-                </CardContent>
-              </Card>
-            );
-          })}
+        <div className="grid gap-5 md:grid-cols-3">
+          {features.map(({ icon: Icon, title, description }) => (
+            <Card key={title} className="rounded-2xl border-border bg-card/80">
+              <CardContent className="space-y-3 p-6">
+                <Icon className="h-5 w-5 text-primary" />
+                <h3 className="font-semibold text-foreground">{title}</h3>
+                <p className="text-sm leading-6 text-muted-foreground">{description}</p>
+              </CardContent>
+            </Card>
+          ))}
         </div>
       </div>
     </section>

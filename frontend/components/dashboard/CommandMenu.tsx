@@ -23,10 +23,10 @@ export function CommandMenu() {
   }, []);
 
   const items = [
-    { label: "Ask Velora AI Assistant", icon: Bot, href: "/dashboard/ai/chat", category: "AI & Clinical" },
+    { label: "Ask Velora", icon: Bot, href: "/dashboard/ai", category: "Care" },
     { label: "View Medical Document Vault", icon: FileText, href: "/dashboard/medical-records/documents", category: "Records" },
     { label: "Schedule Doctor Appointment", icon: Calendar, href: "/dashboard/appointments/book", category: "Appointments" },
-    { label: "Patient Profile & Health Details", icon: User, href: "/dashboard/patient/profile", category: "Account" },
+    { label: "Profile & Health Details", icon: User, href: "/dashboard/profile", category: "Account" },
     { label: "Appearance & Workspace Settings", icon: Settings, href: "/dashboard/settings", category: "System" },
   ];
 

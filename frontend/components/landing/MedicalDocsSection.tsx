@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, FileCheck, FileCode, FileSpreadsheet, FileText, Sparkles, UploadCloud } from "lucide-react";
+import { FileText, UploadCloud } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export default function MedicalDocsSection() {
@@ -11,18 +11,18 @@ export default function MedicalDocsSection() {
     },
     {
       step: "02",
-      title: "RapidOCR Extraction",
-      desc: "High-accuracy image preprocessing and text extraction preserving exact numbers, decimals, and lab units.",
+      title: "Text extraction",
+      desc: "Extraction depends on file quality and may contain errors. Verify details against the original.",
     },
     {
       step: "03",
-      title: "Text Plausibility Validation",
-      desc: "Strict validation ensuring extracted content is clinically readable before passing to analysis.",
+      title: "Review the result",
+      desc: "Check extracted content yourself before relying on it or sharing it.",
     },
     {
       step: "04",
       title: "AI Analysis & Q&A",
-      desc: "Receive structured clinical summaries and ask targeted questions directly about your report values.",
+      desc: "Ask educational questions. AI output is not clinically validated and may be incorrect.",
     },
   ];
 
@@ -30,12 +30,12 @@ export default function MedicalDocsSection() {
     <section className="py-20 sm:py-28 relative">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-2xl mx-auto space-y-3 mb-16">
-          <span className="text-xs font-bold uppercase tracking-wider text-primary">Advanced Document Vault</span>
+          <span className="text-xs font-bold uppercase tracking-wider text-primary">Health records</span>
           <h2 className="text-3xl sm:text-4xl font-extrabold text-foreground tracking-tight">
-            Next-Generation Medical Document Processing & OCR
+            Keep documents together
           </h2>
           <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-            Eliminate loose paper reports and blurry scans. Our automated pipeline extracts laboratory numbers with zero hallucination.
+            Upload supported files and review the information saved to your account. Use fictional records while evaluating this prototype.
           </p>
         </div>
 
@@ -61,7 +61,7 @@ export default function MedicalDocsSection() {
         <div className="mt-12 rounded-3xl border border-primary/20 bg-gradient-to-r from-teal-950/30 via-slate-900/40 to-slate-950/30 p-8 flex flex-col sm:flex-row items-center justify-between gap-6">
           <div className="space-y-1 text-center sm:text-left">
             <h4 className="text-base font-bold text-foreground">Have lab reports or prescriptions ready?</h4>
-            <p className="text-xs text-muted-foreground">Upload your files to generate structured patient insights in seconds.</p>
+            <p className="text-xs text-muted-foreground">Document extraction can make mistakes. Verify details against your source file.</p>
           </div>
           <Button asChild className="bg-primary text-primary-foreground hover:bg-primary/90 text-xs font-semibold shadow-md shrink-0">
             <Link href="/dashboard/medical-records/documents" className="flex items-center gap-2">
