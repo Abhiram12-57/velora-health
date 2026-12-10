@@ -4,8 +4,8 @@ import { DashboardShell } from "@/components/dashboard/dashboard-shell";
 export default function DashboardPage() {
   return (
     <DashboardShell
-      title="Welcome back"
-      subtitle="Your care workspace is ready for appointments, records, and coordinated follow-up."
+      title="Your health"
+      subtitle="Your care information, in one place."
     >
       <DashboardOverview />
     </DashboardShell>
