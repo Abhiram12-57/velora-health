@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { MedicalSummary, medicalSummaryPlainText } from "@/components/medical-records/MedicalSummary";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { MedicalDocument } from "@/types/medical-record";
@@ -140,7 +141,7 @@ export function DocumentCard({
 
   function handleCopySummary() {
     if (!doc.ai_summary) return;
-    navigator.clipboard.writeText(doc.ai_summary);
+    navigator.clipboard.writeText(medicalSummaryPlainText(doc.ai_summary));
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   }
@@ -148,7 +149,7 @@ export function DocumentCard({
   function handleExportSummary() {
     if (!doc.ai_summary) return;
     const element = document.createElement("a");
-    const file = new Blob([`VELORA HEALTH MEDICAL REPORT SUMMARY\nDocument: ${doc.original_filename}\nDate: ${new Date().toLocaleString()}\n\n${doc.ai_summary}`], {
+    const file = new Blob([`VELORA HEALTH MEDICAL REPORT SUMMARY\nDocument: ${doc.original_filename}\nDate: ${new Date().toLocaleString()}\n\n${medicalSummaryPlainText(doc.ai_summary)}`], {
       type: "text/plain",
     });
     element.href = URL.createObjectURL(file);
@@ -332,12 +333,12 @@ export function DocumentCard({
                       View Full Analysis
                     </Button>
                   </DialogTrigger>
-                  <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto bg-card border-border">
+                  <DialogContent className="grid max-h-[90dvh] w-[calc(100vw-2rem)] max-w-5xl grid-rows-[auto_minmax(0,1fr)] gap-4 overflow-hidden bg-card border-border p-5 sm:max-w-5xl sm:p-6">
                     <DialogHeader>
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2 text-primary">
-                          <Sparkles className="h-5 w-5" />
-                          <DialogTitle className="text-base font-bold text-foreground">
+                      <div className="flex min-w-0 flex-col gap-3 pr-8 sm:flex-row sm:items-start sm:justify-between">
+                        <div className="flex min-w-0 items-start gap-2 text-primary">
+                          <Sparkles className="mt-0.5 h-5 w-5 shrink-0" />
+                          <DialogTitle className="min-w-0 break-words text-base font-bold leading-6 text-foreground">
                             AI Medical Summary: {doc.original_filename}
                           </DialogTitle>
                         </div>
@@ -345,7 +346,7 @@ export function DocumentCard({
                           variant="outline"
                           size="sm"
                           onClick={handleExportSummary}
-                          className="text-xs gap-1.5 h-8 mr-6"
+                          className="h-8 shrink-0 gap-1.5 text-xs"
                         >
                           <Download className="h-3.5 w-3.5" />
                           Export Text
@@ -356,11 +357,11 @@ export function DocumentCard({
                       </DialogDescription>
                     </DialogHeader>
 
-                    <div className="mt-4 space-y-4 text-xs text-foreground leading-relaxed whitespace-pre-wrap font-sans">
-                      {doc.ai_summary}
+                    <div className="min-h-0 overflow-y-auto overscroll-contain pr-1">
+                      <MedicalSummary summary={doc.ai_summary} />
                     </div>
 
-                    <div className="mt-4 rounded-xl bg-amber-500/10 border border-amber-500/30 p-3 text-[11px] text-amber-900 dark:text-amber-300 flex items-start gap-2">
+                    <div className="rounded-xl bg-amber-500/10 border border-amber-500/30 p-3 text-[11px] text-amber-900 dark:text-amber-300 flex items-start gap-2">
                       <ShieldAlert className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400 mt-0.5" />
                       <span>
                         <strong>Important Notice:</strong> This summary is generated from the uploaded report and does not constitute a clinical medical diagnosis. Always consult your healthcare provider for clinical decisions.
@@ -370,8 +371,8 @@ export function DocumentCard({
                 </Dialog>
               </div>
             </div>
-            <p className="text-xs text-muted-foreground line-clamp-3 leading-relaxed">
-              {doc.ai_summary}
+            <p className="text-xs text-muted-foreground line-clamp-3 break-words leading-relaxed [overflow-wrap:anywhere]">
+              {medicalSummaryPlainText(doc.ai_summary).replace(/\s+/g, " ")}
             </p>
           </div>
         ) : (

@@ -1,13 +1,17 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import { DashboardShell } from "@/components/dashboard/dashboard-shell";
+import { Button } from "@/components/ui/button";
 import { DiagnosisCard, EmptyState, LabResultCard, MedicalRecordCard, MedicalRecordFilters, MedicationCard } from "@/components/medical-records";
 import { useDiagnoses } from "@/hooks/useDiagnoses";
 import { useLabResults } from "@/hooks/useLabResults";
 import { useMedicalRecords } from "@/hooks/useMedicalRecords";
 import { useMedications } from "@/hooks/useMedications";
+import { useAuth } from "@/hooks/useAuth";
 import type { MedicalRecord as SharedMedicalRecord, MedicalRecordFilter } from "@/types/medical-record";
+import { Upload } from "lucide-react";
 
 const initialFilters: MedicalRecordFilter = {
   searchTerm: "",
@@ -16,6 +20,7 @@ const initialFilters: MedicalRecordFilter = {
 };
 
 export default function MedicalRecordsPage() {
+  const { user } = useAuth();
   const { data: records, loading: recordsLoading, error: recordsError } = useMedicalRecords();
   const { data: diagnoses, loading: diagnosesLoading, error: diagnosesError } = useDiagnoses();
   const { data: medications, loading: medicationsLoading, error: medicationsError } = useMedications();
@@ -37,7 +42,18 @@ export default function MedicalRecordsPage() {
   const hasError = Boolean(recordsError || diagnosesError || medicationsError || labResultsError);
 
   return (
-    <DashboardShell title="Health records" subtitle="Review records, lab results, diagnoses, and medications saved to your account.">
+    <DashboardShell
+      title="Health records"
+      subtitle="Review records, lab results, diagnoses, and medications saved to your account."
+      actions={user?.role === "PATIENT" ? (
+        <Button asChild className="gap-2">
+          <Link href="/dashboard/medical-records/documents?upload=true">
+            <Upload className="h-4 w-4" />
+            Upload report
+          </Link>
+        </Button>
+      ) : null}
+    >
       <MedicalRecordFilters value={filters} onChange={setFilters} />
       {hasError ? (
         <EmptyState title="Unable to load medical records" description={recordsError ?? diagnosesError ?? medicationsError ?? labResultsError ?? "An error occurred."} />

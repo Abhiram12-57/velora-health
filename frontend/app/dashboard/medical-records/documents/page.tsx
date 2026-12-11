@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { DocumentCard, EmptyState } from "@/components/medical-records";
 import { DocumentUpload } from "@/components/patient/DocumentUpload";
@@ -27,6 +27,12 @@ export default function DocumentsPage() {
   const { data: patientProfile, loading: patientProfileLoading } = usePatientProfile();
   const { data, loading, error, reload } = useDocuments();
   const [showUpload, setShowUpload] = useState(false);
+
+  useEffect(() => {
+    if (canUploadPersonalDocument && new URLSearchParams(window.location.search).get("upload") === "true") {
+      setShowUpload(true);
+    }
+  }, [canUploadPersonalDocument]);
 
   // Local state for instant deletion & edit updates
   const [localDocs, setLocalDocs] = useState<MedicalDocument[] | null>(null);

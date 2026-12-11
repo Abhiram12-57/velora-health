@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useDocumentUpload } from "@/hooks/useDocumentUpload";
 import { getDocumentDownloadUrl } from "@/lib/api/medical-records";
+import { medicalSummaryPlainText } from "@/components/medical-records/MedicalSummary";
 import type { MedicalDocument } from "@/types/medical-record";
 
 interface DocumentListProps {
@@ -88,7 +89,9 @@ export function DocumentList({ documents, onDocumentDeleted, canDelete = false }
                 {doc.ai_summary && (
                   <div className="mt-3 p-2 bg-blue-50 dark:bg-blue-950 rounded text-blue-900 dark:text-blue-100">
                     <p className="font-semibold text-xs">Summary:</p>
-                    <p className="text-xs mt-1">{doc.ai_summary}</p>
+                    <p className="text-xs mt-1 whitespace-pre-line break-words [overflow-wrap:anywhere]">
+                      {medicalSummaryPlainText(doc.ai_summary)}
+                    </p>
                   </div>
                 )}
               </div>
