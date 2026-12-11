@@ -28,6 +28,13 @@ export default function DocumentsPage() {
   const { data, loading, error, reload } = useDocuments();
   const [showUpload, setShowUpload] = useState(false);
 
+  const effectivePatientId = patientProfile ? Number(patientProfile.id) : null;
+  const canUploadPersonalDocument =
+    user?.role === "PATIENT" &&
+    effectivePatientId !== null &&
+    Number.isInteger(effectivePatientId) &&
+    effectivePatientId > 0;
+
   useEffect(() => {
     if (canUploadPersonalDocument && new URLSearchParams(window.location.search).get("upload") === "true") {
       setShowUpload(true);
@@ -39,12 +46,6 @@ export default function DocumentsPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
 
-  const effectivePatientId = patientProfile ? Number(patientProfile.id) : null;
-  const canUploadPersonalDocument =
-    user?.role === "PATIENT" &&
-    effectivePatientId !== null &&
-    Number.isInteger(effectivePatientId) &&
-    effectivePatientId > 0;
   const docsList = localDocs ?? data;
 
   // Filtered documents based on search and category
