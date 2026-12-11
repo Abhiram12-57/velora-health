@@ -56,7 +56,7 @@ export function useDocumentUpload() {
         status: "error",
         error: errorMessage,
       });
-      return null;
+      throw error;
     } finally {
       setUploading(false);
     }

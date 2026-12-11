@@ -23,7 +23,7 @@ const FILTER_CATEGORIES = [
 
 export default function DocumentsPage() {
   const { user } = useAuth();
-  const { data: patientProfile } = usePatientProfile();
+  const { data: patientProfile, loading: patientProfileLoading } = usePatientProfile();
   const { data, loading, error, reload } = useDocuments();
   const [showUpload, setShowUpload] = useState(false);
 
@@ -32,7 +32,12 @@ export default function DocumentsPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
 
-  const effectivePatientId = patientProfile ? Number(patientProfile.id) : (user?.id ?? 1);
+  const effectivePatientId = patientProfile ? Number(patientProfile.id) : null;
+  const canUploadPersonalDocument =
+    user?.role === "PATIENT" &&
+    effectivePatientId !== null &&
+    Number.isInteger(effectivePatientId) &&
+    effectivePatientId > 0;
   const docsList = localDocs ?? data;
 
   // Filtered documents based on search and category
@@ -78,14 +83,27 @@ export default function DocumentsPage() {
             Encrypted repository for your clinical PDF lab tests, prescriptions, and medical imaging.
           </p>
         </div>
-        <Button
-          onClick={() => setShowUpload((prev) => !prev)}
-          className="bg-primary text-primary-foreground hover:bg-primary/90 font-medium text-xs gap-1.5 h-9 shrink-0 shadow-sm"
-        >
-          {showUpload ? <X className="h-4 w-4" /> : <Upload className="h-4 w-4" />}
-          {showUpload ? "Cancel Upload" : "Upload Document"}
-        </Button>
+        {canUploadPersonalDocument && (
+          <Button
+            onClick={() => setShowUpload((prev) => !prev)}
+            className="bg-primary text-primary-foreground hover:bg-primary/90 font-medium text-xs gap-1.5 h-9 shrink-0 shadow-sm"
+          >
+            {showUpload ? <X className="h-4 w-4" /> : <Upload className="h-4 w-4" />}
+            {showUpload ? "Cancel Upload" : "Upload Document"}
+          </Button>
+        )}
       </div>
+
+      {user?.role === "ADMIN" && (
+        <p role="status" className="rounded-xl border border-border bg-muted/40 p-4 text-sm text-muted-foreground">
+          You are signed in with an administrator account, so this personal patient vault cannot attach a report to your account. Sign in with a patient account to upload your own report. The admin area does not yet include a patient-selecting upload flow.
+        </p>
+      )}
+      {user?.role === "PATIENT" && !patientProfileLoading && !patientProfile && (
+        <p role="status" className="rounded-xl border border-border bg-muted/40 p-4 text-sm text-muted-foreground">
+          Complete your patient profile before uploading a report. This keeps the file attached to the correct patient record.
+        </p>
+      )}
 
       {/* Summary Stat Pills */}
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
@@ -121,10 +139,10 @@ export default function DocumentsPage() {
       </div>
 
       {/* Upload Modal Drawer */}
-      {showUpload && (
+      {showUpload && canUploadPersonalDocument && (
         <div className="flex justify-center rounded-3xl border border-primary/30 bg-card p-6 shadow-xl backdrop-blur-md">
           <DocumentUpload
-            patientId={effectivePatientId}
+            patientId={effectivePatientId!}
             onUploadSuccess={() => {
               setShowUpload(false);
               setLocalDocs(null);
