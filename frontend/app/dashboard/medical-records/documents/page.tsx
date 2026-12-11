@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import { DocumentCard, EmptyState } from "@/components/medical-records";
 import { DocumentUpload } from "@/components/patient/DocumentUpload";
 import { Button } from "@/components/ui/button";
@@ -100,9 +101,12 @@ export default function DocumentsPage() {
         </p>
       )}
       {user?.role === "PATIENT" && !patientProfileLoading && !patientProfile && (
-        <p role="status" className="rounded-xl border border-border bg-muted/40 p-4 text-sm text-muted-foreground">
-          Complete your patient profile before uploading a report. This keeps the file attached to the correct patient record.
-        </p>
+        <div role="status" className="flex flex-col gap-3 rounded-xl border border-border bg-muted/40 p-4 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+          <p>Complete your patient profile before uploading a report. This keeps the file attached to the correct patient record.</p>
+          <Button asChild variant="outline" className="shrink-0">
+            <Link href="/dashboard/profile">Complete profile</Link>
+          </Button>
+        </div>
       )}
 
       {/* Summary Stat Pills */}
